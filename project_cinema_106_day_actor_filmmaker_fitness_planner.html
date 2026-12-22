@@ -1,0 +1,1899 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0B0D12" />
+  <title>PROJECT CINEMA: 106-Day Actor, Filmmaker & Fitness Planner</title>
+  <!-- Inline SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230B0D12'/%3E%3Crect x='4' y='4' width='56' height='56' rx='13' fill='none' stroke='%23E5A93C' stroke-width='3'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='32'%3E🎬%3C/text%3E%3C/svg%3E" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Cinzel -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0B0D12',
+            studio: '#141822',
+            studioLight: '#1C2230',
+            gold: '#E5A93C',
+            goldSoft: '#F3C972',
+            crimson: '#E11D48',
+            slateBorder: '#262E40'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            cinema: ['Cinzel', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #0B0D12;
+      color: #E2E8F0;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+      padding-bottom: calc(80px + env(safe-area-inset-bottom));
+    }
+
+    @media (min-width: 768px) {
+      body {
+        padding-bottom: 24px;
+      }
+    }
+
+    .studio-glow {
+      background: radial-gradient(circle at 50% 0%, rgba(229, 169, 60, 0.13) 0%, rgba(11, 13, 18, 0) 55%);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B0D12; }
+    ::-webkit-scrollbar-thumb { background: #262E40; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #E5A93C; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Large Touch-Friendly Checkbox */
+    .cinema-check {
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      min-width: 24px;
+      border: 2px solid #3B465E;
+      border-radius: 8px;
+      background-color: #0B0D12;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .cinema-check:checked {
+      background-color: #E5A93C;
+      border-color: #E5A93C;
+      transform: scale(1.05);
+    }
+    .cinema-check:checked::after {
+      content: '✓';
+      color: #0B0D12;
+      font-size: 15px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    /* Smooth Tab Transitions */
+    .tab-panel { display: none; animation: fadeUp 0.22s ease-out; }
+    .tab-panel.active { display: block; }
+    .sub-panel { display: none; animation: fadeUp 0.2s ease-out; }
+    .sub-panel.active { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Safe Area Bottom Nav */
+    .bottom-nav {
+      padding-bottom: max(8px, env(safe-area-inset-bottom));
+    }
+
+    /* Breathing Orb Smooth Transition */
+    #breath-orb {
+      transition: transform 4s ease-in-out, box-shadow 4s ease-in-out, background-color 1s ease;
+    }
+
+    /* Mirrored Front Camera */
+    #camera-video {
+      transform: scaleX(-1);
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col studio-glow selection:bg-gold selection:text-obsidian">
+
+  <!-- CONFETTI CANVAS -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- =================================================================== -->
+  <!-- TOP HEADER (COMPACT ON MOBILE, FULL DASHBOARD ON DESKTOP)           -->
+  <!-- =================================================================== -->
+  <header class="sticky top-0 z-40 bg-obsidian/90 backdrop-blur-xl border-b border-slateBorder/80">
+    <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3.5">
+      <div class="flex items-center justify-between gap-2">
+        <!-- Brand & Rank -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-gold to-amber-600 flex items-center justify-center text-obsidian font-extrabold text-base sm:text-lg shadow-lg shadow-gold/20 shrink-0">
+            🎬
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 class="font-cinema text-sm sm:text-lg font-bold tracking-wider text-white truncate">PROJECT CINEMA</h1>
+              <span id="rank-pill" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-gold/15 text-gold border border-gold/30 whitespace-nowrap">
+                Extra • 0 XP
+              </span>
+            </div>
+            <p class="hidden sm:block text-[11px] text-slate-400">Dec 23, 2026 – Apr 7, 2027 • 106-Day Actor, Filmmaker &amp; Fitness App</p>
+          </div>
+        </div>
+
+        <!-- Right Controls: Streak + Exam Toggle + Settings -->
+        <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <!-- Streak Pill -->
+          <div class="flex items-center gap-1 bg-studio border border-slateBorder rounded-xl px-2.5 py-1.5 text-xs font-bold text-gold" title="Current Streak">
+            <span id="stat-streak">0</span><span>🔥</span>
+          </div>
+
+          <!-- Desktop-only Craft Stats -->
+          <div class="hidden lg:flex items-center gap-2.5 bg-studio border border-slateBorder rounded-xl px-3 py-1.5 text-xs">
+            <span class="text-slate-400">Days: <strong class="text-white"><span id="stat-days">0</span>/106</strong></span>
+            <span class="text-slateBorder">|</span>
+            <span class="text-slate-400">Craft: <strong class="text-emerald-400"><span id="stat-hours">0.0</span>h</strong></span>
+          </div>
+
+          <!-- Exam / Light Mode Quick Toggle -->
+          <button id="exam-mode-btn" onclick="toggleExamMode()" class="min-h-[38px] flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border text-[11px] sm:text-xs font-semibold transition-all active:scale-95 cursor-pointer bg-studio border-slateBorder text-slate-300">
+            <span id="exam-mode-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+            <span id="exam-mode-label" class="hidden sm:inline">Exam Mode: OFF</span>
+            <span id="exam-mode-label-mob" class="sm:hidden">Exam</span>
+          </button>
+
+          <!-- Settings / Backup Button -->
+          <button onclick="openSettingsModal()" aria-label="Settings and Backup" class="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-xl bg-studio border border-slateBorder hover:border-gold/50 text-slate-300 active:scale-95 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Thin Global Progress Bar -->
+      <div class="mt-2.5 w-full bg-studio rounded-full h-1 overflow-hidden">
+        <div id="global-progress-bar" class="bg-gradient-to-r from-gold via-amber-400 to-crimson h-full transition-all duration-500" style="width: 0%"></div>
+      </div>
+
+      <!-- Desktop Top Navigation Bar (hidden on mobile) -->
+      <nav class="hidden md:flex items-center gap-2 mt-3" role="tablist">
+        <button onclick="switchTab('today')" data-tab="today" class="desk-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition-all active:scale-95 cursor-pointer bg-gold text-obsidian shadow-md shadow-gold/20">
+          🎯 Today's Call Sheet
+        </button>
+        <button onclick="switchTab('days')" data-tab="days" class="desk-tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all active:scale-95 cursor-pointer bg-studio text-slate-300 hover:bg-studioLight border border-slateBorder">
+          📅 106 Days Roadmap
+        </button>
+        <button onclick="switchTab('studio')" data-tab="studio" class="desk-tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all active:scale-95 cursor-pointer bg-studio text-slate-300 hover:bg-studioLight border border-slateBorder">
+          🎭 Actor &amp; Sales Studio
+        </button>
+        <button onclick="switchTab('body')" data-tab="body" class="desk-tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all active:scale-95 cursor-pointer bg-studio text-slate-300 hover:bg-studioLight border border-slateBorder">
+          💪 Body &amp; 24-Hr Schedule
+        </button>
+        <button onclick="switchTab('audition')" data-tab="audition" class="desk-tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all active:scale-95 cursor-pointer bg-studio text-slate-300 hover:bg-studioLight border border-slateBorder">
+          🎥 Audition Launchpad
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- EXAM MODE ACTIVE BANNER -->
+  <div id="exam-mode-banner" class="hidden bg-crimson/15 border-b border-crimson/40 px-4 py-2 text-center text-[11px] sm:text-xs text-rose-200">
+    <span class="font-bold text-crimson">⚡ EXAM / LIGHT MODE ON:</span> 20m meal watch + 5m box breathing. Protect your JEE &amp; Boards first!
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MAIN APP CONTENT                                                    -->
+  <!-- =================================================================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-6">
+
+    <!-- ================================================================= -->
+    <!-- TAB 1: TODAY (FOCUSED MOBILE CALL SHEET — DEFAULT VIEW)           -->
+    <!-- ================================================================= -->
+    <section id="tab-today" class="tab-panel active space-y-4">
+      <!-- Live Schedule Now Banner -->
+      <div onclick="switchTab('body'); switchSubTab('body', 'schedule')" class="bg-gradient-to-r from-studio via-studioLight to-studio border border-gold/30 rounded-2xl p-3.5 flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="relative flex h-2.5 w-2.5 shrink-0">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+          </span>
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Live Schedule Now • <span id="live-now-time">--:--</span></div>
+            <div id="live-now-title" class="text-xs sm:text-sm font-bold text-white truncate">Loading schedule...</div>
+          </div>
+        </div>
+        <span id="live-now-rem" class="text-[11px] font-mono text-gold bg-obsidian px-2.5 py-1 rounded-lg border border-slateBorder shrink-0">--m left</span>
+      </div>
+
+      <!-- Horizontal Day Pill Strip + Prev/Next -->
+      <div class="bg-studio border border-slateBorder rounded-2xl p-3 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <button onclick="changeSelectedDay(-1)" class="min-w-[40px] min-h-[38px] rounded-xl bg-obsidian border border-slateBorder text-slate-200 font-bold text-sm active:scale-95 cursor-pointer">‹</button>
+            <button onclick="jumpToRealToday()" class="min-h-[38px] px-3 rounded-xl bg-gold/15 border border-gold/30 text-gold text-xs font-bold active:scale-95 cursor-pointer">🎯 Today</button>
+            <button onclick="changeSelectedDay(1)" class="min-w-[40px] min-h-[38px] rounded-xl bg-obsidian border border-slateBorder text-slate-200 font-bold text-sm active:scale-95 cursor-pointer">›</button>
+          </div>
+          <span id="today-phase-badge" class="text-[10px] font-bold px-2.5 py-1 rounded-full border bg-gold/15 text-gold border-gold/30">Phase 1</span>
+        </div>
+        <div id="day-pill-strip" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          <!-- Dynamically populated day pills -->
+        </div>
+      </div>
+
+      <!-- Focused Single-Day Call Sheet Card -->
+      <div id="today-call-sheet" class="space-y-4">
+        <!-- Dynamically rendered by renderTodayView() -->
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 2: 106 DAYS ROADMAP                                           -->
+    <!-- ================================================================= -->
+    <section id="tab-days" class="tab-panel space-y-4">
+      <div class="bg-studio border border-slateBorder rounded-2xl p-3.5 sm:p-4 space-y-3">
+        <!-- Phase Filter Pills (Horizontally scrollable on mobile) -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button onclick="setPhaseFilter('all')" data-phase="all" class="phase-btn whitespace-nowrap min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gold text-obsidian transition active:scale-95 cursor-pointer">All (106)</button>
+          <button onclick="setPhaseFilter(1)" data-phase="1" class="phase-btn whitespace-nowrap min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-obsidian text-slate-300 border border-slateBorder transition active:scale-95 cursor-pointer">P1: Foundations (D1–26)</button>
+          <button onclick="setPhaseFilter(2)" data-phase="2" class="phase-btn whitespace-nowrap min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-obsidian text-slate-300 border border-slateBorder transition active:scale-95 cursor-pointer">P2: JEE Stealth (D27–37)</button>
+          <button onclick="setPhaseFilter(3)" data-phase="3" class="phase-btn whitespace-nowrap min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-obsidian text-slate-300 border border-slateBorder transition active:scale-95 cursor-pointer">P3: Boards + Craft (D38–90)</button>
+          <button onclick="setPhaseFilter(4)" data-phase="4" class="phase-btn whitespace-nowrap min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-obsidian text-slate-300 border border-slateBorder transition active:scale-95 cursor-pointer">P4: Audition Launch (D91–106)</button>
+        </div>
+
+        <!-- Week + Search -->
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <select id="week-select" onchange="setWeekFilter(this.value)" class="min-h-[44px] bg-obsidian border border-slateBorder text-slate-200 text-xs font-medium rounded-xl px-3.5 focus:outline-none focus:border-gold">
+            <option value="all">All Weeks (1–15)</option>
+          </select>
+          <div class="relative flex-1">
+            <input id="search-input" type="text" oninput="renderAllDays()" placeholder="Search DiCaprio, Nolan, Dance, Voice..." class="w-full min-h-[44px] bg-obsidian border border-slateBorder rounded-xl pl-3.5 pr-9 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-gold" />
+            <span class="absolute right-3 top-3 text-slate-500 text-xs">🔍</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Days Grid -->
+      <div id="days-container" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Populated by renderAllDays() -->
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 3: INTERACTIVE STUDIO (ACTING, PSYCHOLOGY & SALES LAB)        -->
+    <!-- ================================================================= -->
+    <section id="tab-studio" class="tab-panel space-y-4">
+      <!-- Studio Sub-Pills -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button onclick="switchSubTab('studio', 'improv')" data-sub="improv" class="studio-sub-btn whitespace-nowrap min-h-[40px] px-4 rounded-xl text-xs font-bold bg-gold text-obsidian transition active:scale-95 cursor-pointer">🎤 Improv &amp; Sales</button>
+        <button onclick="switchSubTab('studio', 'breath')" data-sub="breath" class="studio-sub-btn whitespace-nowrap min-h-[40px] px-4 rounded-xl text-xs font-semibold bg-studio text-slate-300 border border-slateBorder transition active:scale-95 cursor-pointer">🌬️ Breathing &amp; Timers</button>
+        <button onclick="switchSubTab('studio', 'psych')" data-sub="psych" class="studio-sub-btn whitespace-nowrap min-h-[40px] px-4 rounded-xl text-xs font-semibold bg-studio text-slate-300 border border-slateBorder transition active:scale-95 cursor-pointer">🧠 Psychology &amp; Social</button>
+        <button onclick="switchSubTab('studio', 'diary')" data-sub="diary" class="studio-sub-btn whitespace-nowrap min-h-[40px] px-4 rounded-xl text-xs font-semibold bg-studio text-slate-300 border border-slateBorder transition active:scale-95 cursor-pointer">📓 Diary Vault</button>
+      </div>
+
+      <!-- SUB 1: 60-SEC RANDOM OBJECT IMPROV & SALES PITCH -->
+      <div id="studio-sub-improv" class="studio-sub-panel sub-panel active space-y-4">
+        <div class="bg-studio border border-gold/30 rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="font-cinema text-base sm:text-lg font-bold text-gold">60-Sec Sales &amp; Improv Generator</h2>
+              <p class="text-xs text-slate-400">Kill shyness &amp; filler words. Speak for 60s straight—pause silently instead of saying "umm".</p>
+            </div>
+            <button onclick="spinImprovPrompt()" class="min-h-[44px] px-4 rounded-xl bg-gold hover:bg-goldSoft text-obsidian font-bold text-xs active:scale-95 transition cursor-pointer shrink-0">
+              🎲 Spin Prompt
+            </button>
+          </div>
+
+          <!-- Prompt Display -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="bg-obsidian border border-slateBorder rounded-xl p-3.5">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Hostel Object</span>
+              <div id="improv-object" class="text-base font-extrabold text-white mt-1">Ballpoint Pen</div>
+            </div>
+            <div class="bg-obsidian border border-slateBorder rounded-xl p-3.5">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Acting / Sales Twist</span>
+              <div id="improv-twist" class="text-sm font-bold text-gold mt-1">Sell it to a skeptical shark investor</div>
+            </div>
+          </div>
+
+          <!-- 60s Timer + Filler Word Counter -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="bg-obsidian border border-slateBorder rounded-xl p-4 flex flex-col items-center justify-center space-y-3">
+              <div id="improv-timer-display" class="font-mono text-4xl font-extrabold text-white">01:00</div>
+              <div class="w-full bg-studio rounded-full h-2 overflow-hidden">
+                <div id="improv-timer-bar" class="bg-gold h-full transition-all duration-300" style="width: 100%"></div>
+              </div>
+              <div class="flex items-center gap-2 w-full">
+                <button id="improv-start-btn" onclick="toggleImprovTimer()" class="flex-1 min-h-[44px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian font-bold text-xs active:scale-95 transition cursor-pointer">▶ Start 60s</button>
+                <button onclick="resetImprovTimer()" class="min-h-[44px] px-4 rounded-xl bg-studio border border-slateBorder text-slate-300 font-semibold text-xs active:scale-95 transition cursor-pointer">Reset</button>
+              </div>
+            </div>
+
+            <div class="bg-obsidian border border-slateBorder rounded-xl p-4 flex flex-col items-center justify-between space-y-2">
+              <div class="text-center">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-rose-400">Filler Word Slip-Ups ("Umm / Like")</span>
+                <div id="filler-count" class="font-mono text-4xl font-extrabold text-white mt-1">0</div>
+              </div>
+              <div class="flex items-center gap-2 w-full">
+                <button onclick="addFillerCount()" class="flex-1 min-h-[44px] rounded-xl bg-crimson/20 hover:bg-crimson/30 border border-crimson/50 text-rose-200 font-bold text-xs active:scale-95 transition cursor-pointer">+1 Slipped ("Umm")</button>
+                <button onclick="resetFillerCount()" class="min-h-[44px] px-3.5 rounded-xl bg-studio border border-slateBorder text-slate-400 text-xs font-semibold active:scale-95 cursor-pointer">0</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB 2: BOX BREATHING VISUALIZER & CRAFT TIMERS -->
+      <div id="studio-sub-breath" class="studio-sub-panel sub-panel space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- 4-4-4-4 Box Breathing Orb -->
+          <div class="bg-studio border border-slateBorder rounded-2xl p-5 flex flex-col items-center text-center space-y-4">
+            <div>
+              <h2 class="font-cinema text-base font-bold text-gold">4-4-4-4 Box Breathing</h2>
+              <p class="text-xs text-slate-400">Calms exam stress, lowers heart rate, and grounds your voice before takes.</p>
+            </div>
+            <div class="relative w-44 h-44 flex items-center justify-center my-2">
+              <div class="absolute inset-0 rounded-full border border-gold/20"></div>
+              <div id="breath-orb" class="w-24 h-24 rounded-full bg-gold/20 border-2 border-gold flex flex-col items-center justify-center shadow-[0_0_30px_rgba(229,169,60,0.2)]">
+                <span id="breath-cue" class="text-xs font-extrabold uppercase tracking-wider text-white">Ready</span>
+                <span id="breath-sec" class="font-mono text-lg font-bold text-gold">4s</span>
+              </div>
+            </div>
+            <div class="text-xs text-slate-400">Cycles Completed: <strong id="breath-cycles" class="text-white">0</strong></div>
+            <button id="breath-toggle-btn" onclick="toggleBreathing()" class="w-full min-h-[44px] rounded-xl bg-gold hover:bg-goldSoft text-obsidian font-bold text-xs active:scale-95 transition cursor-pointer">
+              ▶ Start Breathing
+            </button>
+          </div>
+
+          <!-- Quick Craft Timers -->
+          <div class="bg-studio border border-slateBorder rounded-2xl p-5 flex flex-col justify-between space-y-4">
+            <div>
+              <h2 class="font-cinema text-base font-bold text-white">Quick Craft Timers</h2>
+              <p class="text-xs text-slate-400">Tap a preset—plays a gentle studio chime when finished.</p>
+            </div>
+            <div class="bg-obsidian border border-slateBorder rounded-2xl p-5 text-center">
+              <div id="craft-timer-label" class="text-[11px] font-bold uppercase tracking-wider text-gold">Select a Preset</div>
+              <div id="craft-timer-display" class="font-mono text-5xl font-extrabold text-white my-2">15:00</div>
+              <div class="flex justify-center gap-2 mt-3">
+                <button id="craft-start-btn" onclick="toggleCraftTimer()" class="min-h-[44px] px-6 rounded-xl bg-emerald-500 text-obsidian font-bold text-xs active:scale-95 cursor-pointer">▶ Start</button>
+                <button onclick="resetCraftTimer()" class="min-h-[44px] px-4 rounded-xl bg-studio border border-slateBorder text-slate-300 font-semibold text-xs active:scale-95 cursor-pointer">Reset</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="setCraftPreset(300, '5m Vocal Warmup')" class="min-h-[44px] rounded-xl bg-obsidian border border-slateBorder hover:border-gold/50 text-xs font-semibold text-slate-200 active:scale-95 cursor-pointer">🗣️ 5m Vocal</button>
+              <button onclick="setCraftPreset(900, '15m Workout / Drill')" class="min-h-[44px] rounded-xl bg-obsidian border border-slateBorder hover:border-gold/50 text-xs font-semibold text-slate-200 active:scale-95 cursor-pointer">💪 15m Drill</button>
+              <button onclick="setCraftPreset(1200, '20m Lunch Watch')" class="min-h-[44px] rounded-xl bg-obsidian border border-slateBorder hover:border-gold/50 text-xs font-semibold text-slate-200 active:scale-95 cursor-pointer">🎬 20m Watch</button>
+              <button onclick="setCraftPreset(60, '60s Monologue')" class="min-h-[44px] rounded-xl bg-obsidian border border-slateBorder hover:border-gold/50 text-xs font-semibold text-slate-200 active:scale-95 cursor-pointer">🎭 60s Mono</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB 3: PSYCHOLOGY & SOCIAL CHALLENGES -->
+      <div id="studio-sub-psych" class="studio-sub-panel sub-panel space-y-4">
+        <!-- Expandable Accordion Pillars -->
+        <div class="space-y-2.5">
+          <details class="group bg-studio border border-slateBorder rounded-2xl p-4" open>
+            <summary class="flex items-center justify-between cursor-pointer list-none font-bold text-sm text-white">
+              <span><span class="text-gold mr-2">01</span> Vinh Giang's 5 Vocal Foundations</span>
+              <span class="text-slate-400 group-open:rotate-180 transition">⌄</span>
+            </summary>
+            <ul class="mt-3 space-y-1.5 text-xs text-slate-300 border-t border-slateBorder/60 pt-3">
+              <li>• <strong class="text-white">Rate:</strong> Slow down on key words; speed up on excitement.</li>
+              <li>• <strong class="text-white">Volume:</strong> Project from your diaphragm, not your throat.</li>
+              <li>• <strong class="text-white">Pitch:</strong> Drop your pitch at the end of statements (authority).</li>
+              <li>• <strong class="text-white">Tonality:</strong> Match emotion—warmth for trust, stillness for tension.</li>
+              <li>• <strong class="text-white">Pause:</strong> A 2-second silence before an important point makes everyone listen.</li>
+            </ul>
+          </details>
+
+          <details class="group bg-studio border border-slateBorder rounded-2xl p-4">
+            <summary class="flex items-center justify-between cursor-pointer list-none font-bold text-sm text-white">
+              <span><span class="text-gold mr-2">02</span> Chris Voss's Tactical Empathy</span>
+              <span class="text-slate-400 group-open:rotate-180 transition">⌄</span>
+            </summary>
+            <ul class="mt-3 space-y-1.5 text-xs text-slate-300 border-t border-slateBorder/60 pt-3">
+              <li>• <strong class="text-white">Mirroring:</strong> Repeat the last 1–3 critical words with a curious upward tone.</li>
+              <li>• <strong class="text-white">Labeling:</strong> Name their emotion neutrally: <em>"It seems like..."</em> or <em>"It sounds like..."</em></li>
+              <li>• <strong class="text-white">Late-Night FM DJ Voice:</strong> Calm, downward-inflecting tone that instantly lowers tension.</li>
+            </ul>
+          </details>
+
+          <details class="group bg-studio border border-slateBorder rounded-2xl p-4">
+            <summary class="flex items-center justify-between cursor-pointer list-none font-bold text-sm text-white">
+              <span><span class="text-gold mr-2">03</span> Charisma on Command Presence</span>
+              <span class="text-slate-400 group-open:rotate-180 transition">⌄</span>
+            </summary>
+            <ul class="mt-3 space-y-1.5 text-xs text-slate-300 border-t border-slateBorder/60 pt-3">
+              <li>• <strong class="text-white">3–5 Second Eye Contact:</strong> Hold comfortable eye contact when listening and finishing a line.</li>
+              <li>• <strong class="text-white">Relaxed Body Language:</strong> Uncross arms, take up calm space, eliminate nervous fidgeting.</li>
+              <li>• <strong class="text-white">Own Awkwardness:</strong> Never over-explain or defend yourself nervously. Smile, breathe, stay grounded.</li>
+            </ul>
+          </details>
+        </div>
+
+        <!-- Real-World Conversation Challenges (Levels 1-10) -->
+        <div class="bg-studio border border-slateBorder rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-cinema text-base font-bold text-white">Real-World Conversation Challenge</h3>
+              <p class="text-xs text-slate-400">Beat shyness step-by-step (Levels 1–10).</p>
+            </div>
+            <span id="social-progress-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-gold/15 text-gold border border-gold/30">0 / 10</span>
+          </div>
+          <div class="w-full bg-obsidian rounded-full h-1.5 overflow-hidden">
+            <div id="social-progress-bar" class="bg-gold h-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div id="social-challenges-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+        </div>
+      </div>
+
+      <!-- SUB 4: DIRECTOR'S DIARY VAULT -->
+      <div id="studio-sub-diary" class="studio-sub-panel sub-panel space-y-4">
+        <div class="bg-studio border border-slateBorder rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="font-cinema text-base font-bold text-gold">Director's Diary Vault</h2>
+              <p class="text-xs text-slate-400">Every observation &amp; scene note you logged across all 106 days.</p>
+            </div>
+            <input id="diary-search" type="text" oninput="renderDiaryVault()" placeholder="Search your notes..." class="min-h-[40px] bg-obsidian border border-slateBorder rounded-xl px-3 text-xs text-slate-200 focus:outline-none focus:border-gold" />
+          </div>
+          <div id="diary-vault-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 4: BODY & 24-HR LIVE SCHEDULE                                 -->
+    <!-- ================================================================= -->
+    <section id="tab-body" class="tab-panel space-y-4">
+      <!-- Body Sub-Pills -->
+      <div class="flex items-center gap-2">
+        <button onclick="switchSubTab('body', 'fitness')" data-sub="fitness" class="body-sub-btn flex-1 sm:flex-none min-h-[42px] px-4 rounded-xl text-xs font-bold bg-gold text-obsidian transition active:scale-95 cursor-pointer">💪 Clean Fuel &amp; Fitness</button>
+        <button onclick="switchSubTab('body', 'schedule')" data-sub="schedule" class="body-sub-btn flex-1 sm:flex-none min-h-[42px] px-4 rounded-xl text-xs font-semibold bg-studio text-slate-300 border border-slateBorder transition active:scale-95 cursor-pointer">⏰ Live 24-Hr Schedule</button>
+      </div>
+
+      <!-- SUB 1: CLEAN FUEL & FITNESS -->
+      <div id="body-sub-fitness" class="body-sub-panel sub-panel active space-y-4">
+        <!-- Pizza Reset Quick Trigger Banner -->
+        <div class="bg-gradient-to-r from-studio via-studioLight to-studio border border-gold/40 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">🍕➡️💧</span>
+            <div>
+              <h3 class="font-cinema text-sm sm:text-base font-bold text-gold">Ate Junk or Pizza Today?</h3>
+              <p class="text-xs text-slate-300">Zero guilt. Trigger the 3-step Actor Reset Protocol immediately.</p>
+            </div>
+          </div>
+          <button onclick="openPizzaModal()" class="min-h-[44px] px-4 rounded-xl bg-gold hover:bg-goldSoft text-obsidian font-bold text-xs active:scale-95 transition cursor-pointer shrink-0">
+            Launch Pizza Reset
+          </button>
+        </div>
+
+        <!-- Water Tracker + Clean Fuel Streak -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-studio border border-slateBorder rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-white text-sm">💧 3L Water Tracker</h3>
+              <div class="flex items-center gap-2">
+                <span id="water-count-label" class="text-xs font-bold text-sky-400">0.0 / 3.0 L</span>
+                <button onclick="resetWater()" class="text-[11px] text-slate-400 hover:text-white underline cursor-pointer">Reset</button>
+              </div>
+            </div>
+            <div id="water-glasses" class="grid grid-cols-6 gap-2"></div>
+          </div>
+
+          <div class="bg-studio border border-slateBorder rounded-2xl p-4 flex flex-col justify-between space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-white text-sm">🥗 Clean Fuel Streak</h3>
+              <span id="clean-streak-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">0 Days Clean</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <button onclick="incrementCleanStreak()" class="flex-1 min-h-[44px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian font-bold text-xs active:scale-95 transition cursor-pointer">+1 Clean Day Won</button>
+              <button onclick="resetCleanStreak()" class="min-h-[44px] px-4 rounded-xl bg-obsidian border border-slateBorder text-slate-300 text-xs font-semibold active:scale-95 cursor-pointer">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Push-Up & Posture Tap Counter -->
+        <div class="bg-studio border border-emerald-500/30 rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-cinema text-base font-bold text-emerald-400">Push-Up Tap Counter</h3>
+              <p class="text-xs text-slate-400">Place phone under chest &amp; tap with nose/thumb on every rep.</p>
+            </div>
+            <div class="text-right text-xs">
+              <div class="text-slate-400">Today Total: <strong id="pushup-today-total" class="text-white">0</strong></div>
+              <div class="text-slate-400">Sets Done: <strong id="pushup-sets-total" class="text-gold">0</strong></div>
+            </div>
+          </div>
+          <button onclick="tapPushup()" class="w-full py-6 rounded-2xl bg-gradient-to-b from-obsidian to-studioLight border-2 border-emerald-500/50 active:scale-95 active:border-gold transition cursor-pointer flex flex-col items-center justify-center">
+            <span id="pushup-current-set" class="font-mono text-5xl font-extrabold text-white">0</span>
+            <span class="text-xs font-bold uppercase tracking-widest text-emerald-400 mt-1">TAP FOR +1 REP</span>
+          </button>
+          <div class="flex items-center gap-2">
+            <button onclick="finishPushupSet()" class="flex-1 min-h-[44px] rounded-xl bg-gold text-obsidian font-bold text-xs active:scale-95 cursor-pointer">✓ Finish &amp; Log Set</button>
+            <button onclick="resetPushupToday()" class="min-h-[44px] px-4 rounded-xl bg-obsidian border border-slateBorder text-slate-400 text-xs font-semibold active:scale-95 cursor-pointer">Reset Today</button>
+          </div>
+        </div>
+
+        <!-- 4-Week Push-Up Ladder + Body Fat & Posture Guide -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-studio border border-slateBorder rounded-2xl p-4 space-y-2.5">
+            <h3 class="font-cinema text-sm font-bold text-gold">4-Week Push-Up &amp; Posture Ladder</h3>
+            <div class="p-3 rounded-xl bg-obsidian border border-slateBorder text-xs"><strong class="text-white">LV 1 (Wk 1):</strong> Wall/Desk Incline Push-ups (3×12) + 30s Plank</div>
+            <div class="p-3 rounded-xl bg-obsidian border border-slateBorder text-xs"><strong class="text-white">LV 2 (Wk 2):</strong> Knee Push-ups (3×10) + 45s Plank</div>
+            <div class="p-3 rounded-xl bg-obsidian border border-slateBorder text-xs"><strong class="text-white">LV 3 (Wk 3):</strong> 5 Full + 8 Knee Push-ups (3 sets) + 60s Plank</div>
+            <div class="p-3 rounded-xl bg-obsidian border border-gold/40 text-xs"><strong class="text-gold">LV 4 (Wk 4+):</strong> Full Push-ups (3×12–15) + Wide (2×10) + 75s Plank</div>
+          </div>
+
+          <div class="bg-studio border border-slateBorder rounded-2xl p-4 space-y-2.5">
+            <h3 class="font-cinema text-sm font-bold text-gold">Hostel Vegetarian Clean Swaps</h3>
+            <div class="space-y-2 text-xs">
+              <div class="p-2.5 rounded-xl bg-obsidian border border-slateBorder flex justify-between gap-2"><span class="text-rose-400">❌ Pizza / Burger</span><span class="text-emerald-400 font-semibold text-right">✅ Paneer / Soya + 2 Rotis</span></div>
+              <div class="p-2.5 rounded-xl bg-obsidian border border-slateBorder flex justify-between gap-2"><span class="text-rose-400">❌ Samosa / Chips</span><span class="text-emerald-400 font-semibold text-right">✅ Roasted Chana + Peanuts</span></div>
+              <div class="p-2.5 rounded-xl bg-obsidian border border-slateBorder flex justify-between gap-2"><span class="text-rose-400">❌ Biscuits / Maggi</span><span class="text-emerald-400 font-semibold text-right">✅ Moong Sprouts + Curd</span></div>
+              <div class="p-2.5 rounded-xl bg-obsidian border border-slateBorder flex justify-between gap-2"><span class="text-rose-400">❌ Cold Drinks</span><span class="text-emerald-400 font-semibold text-right">✅ Water / Nimbu Pani (0 sugar)</span></div>
+              <div class="p-2.5 rounded-xl bg-obsidian border border-slateBorder flex justify-between gap-2"><span class="text-rose-400">❌ Huge White Rice</span><span class="text-emerald-400 font-semibold text-right">✅ Double Dal + Salad + 2 Rotis</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB 2: LIVE 24-HR SMART SCHEDULE -->
+      <div id="body-sub-schedule" class="body-sub-panel sub-panel space-y-4">
+        <div class="bg-studio border border-slateBorder rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-cinema text-base sm:text-lg font-bold text-white">24-Hour Smart Timetable</h2>
+              <p class="text-xs text-slate-400">Auto-highlights your active block right now.</p>
+            </div>
+            <div class="flex gap-1.5 text-[11px]">
+              <span class="px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-300 font-semibold">📚 9.5h Study</span>
+              <span class="px-2.5 py-1 rounded-lg bg-gold/15 text-gold font-semibold">🎬 1h Craft</span>
+              <span class="px-2.5 py-1 rounded-lg bg-purple-500/15 text-purple-300 font-semibold">😴 7.5h Sleep</span>
+            </div>
+          </div>
+          <div id="live-schedule-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 5: AUDITION LAUNCHPAD (TELEPROMPTER + CAMERA + CASTING)       -->
+    <!-- ================================================================= -->
+    <section id="tab-audition" class="tab-panel space-y-4">
+      <!-- Interactive Practice Stage: Teleprompter + Camera Mirror -->
+      <div class="bg-studio border border-gold/30 rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-cinema text-base sm:text-lg font-bold text-gold">Audition Practice Stage</h2>
+            <p class="text-xs text-slate-400">Auto-scroll teleprompter + live 16:9 rule-of-thirds camera framing test.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="selectMonologue('room402')" id="mono-btn-room402" class="min-h-[38px] px-3 rounded-xl bg-gold text-obsidian font-bold text-xs cursor-pointer">Room 402</button>
+            <button onclick="selectMonologue('ekchance')" id="mono-btn-ekchance" class="min-h-[38px] px-3 rounded-xl bg-obsidian border border-slateBorder text-slate-300 font-semibold text-xs cursor-pointer">Ek Chance</button>
+            <button onclick="selectMonologue('custom')" id="mono-btn-custom" class="min-h-[38px] px-3 rounded-xl bg-obsidian border border-slateBorder text-slate-300 font-semibold text-xs cursor-pointer">Custom</button>
+          </div>
+        </div>
+
+        <!-- Live Front Camera Framing Preview -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-white">📸 Front-Camera Mirror Framing Test (16:9)</span>
+            <button id="camera-toggle-btn" onclick="toggleCamera()" class="min-h-[38px] px-3.5 rounded-xl bg-crimson/20 hover:bg-crimson/30 border border-crimson/50 text-rose-200 font-bold text-xs active:scale-95 cursor-pointer">
+              Open Camera Guide
+            </button>
+          </div>
+          <div id="camera-wrapper" class="hidden relative w-full aspect-video bg-black rounded-2xl overflow-hidden border border-gold/40">
+            <video id="camera-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
+            <!-- Rule of Thirds Grid Overlay -->
+            <div class="absolute inset-0 pointer-events-none grid grid-cols-3 grid-rows-3">
+              <div class="border-r border-b border-white/25"></div>
+              <div class="border-r border-b border-white/25 flex items-end justify-center pb-1"><span class="text-[10px] bg-black/50 text-gold px-1.5 rounded">EYE LINE</span></div>
+              <div class="border-b border-white/25"></div>
+              <div class="border-r border-b border-white/25"></div>
+              <div class="border-r border-b border-white/25"></div>
+              <div class="border-b border-white/25"></div>
+              <div class="border-r border-white/25"></div>
+              <div class="border-r border-white/25"></div>
+              <div></div>
+            </div>
+          </div>
+          <p id="camera-error-msg" class="hidden text-xs text-rose-300 bg-crimson/15 border border-crimson/30 rounded-xl p-3"></p>
+        </div>
+
+        <!-- Monologue Direction Notes -->
+        <div id="mono-notes" class="bg-obsidian border border-slateBorder rounded-xl p-3 text-xs space-y-1"></div>
+
+        <!-- Custom Script Input (Hidden unless Custom selected) -->
+        <textarea id="custom-script-input" oninput="updateCustomScript(this.value)" placeholder="Paste your own audition script here..." class="hidden w-full h-24 bg-obsidian border border-slateBorder rounded-xl p-3 text-xs text-slate-200 focus:outline-none focus:border-gold"></textarea>
+
+        <!-- Teleprompter Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-obsidian border border-slateBorder rounded-xl p-2.5">
+          <button id="tele-play-btn" onclick="toggleTeleprompter()" class="min-h-[40px] px-4 rounded-xl bg-emerald-500 text-obsidian font-bold text-xs active:scale-95 cursor-pointer">▶ Auto-Scroll</button>
+          <div class="flex items-center gap-2 text-xs text-slate-300">
+            <span>Speed:</span>
+            <input id="tele-speed" type="range" min="1" max="5" value="2" class="w-20 accent-gold" />
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="changeTeleSize(-2)" class="min-w-[36px] min-h-[36px] rounded-lg bg-studio border border-slateBorder text-xs font-bold cursor-pointer">A-</button>
+            <button onclick="changeTeleSize(2)" class="min-w-[36px] min-h-[36px] rounded-lg bg-studio border border-slateBorder text-xs font-bold cursor-pointer">A+</button>
+          </div>
+        </div>
+
+        <!-- Teleprompter Viewport -->
+        <div id="teleprompter-box" class="h-52 overflow-y-auto bg-obsidian border border-slateBorder rounded-2xl p-5 leading-relaxed italic text-slate-100" style="font-size: 16px;"></div>
+      </div>
+
+      <!-- Self-Tape 8-Step Checklist -->
+      <div class="bg-studio border border-slateBorder rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="font-cinema text-base font-bold text-white">Self-Tape Setup Checklist</h3>
+            <p class="text-xs text-slate-400">Complete all 8 before sending your tape.</p>
+          </div>
+          <span id="audition-progress-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">0 / 8</span>
+        </div>
+        <div class="w-full bg-obsidian rounded-full h-1.5 overflow-hidden">
+          <div id="audition-progress-bar" class="bg-emerald-400 h-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div id="audition-checklist" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+      </div>
+
+      <!-- Verified Channels & Anti-Scam Rules -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-studio border border-slateBorder rounded-2xl p-4 space-y-2.5">
+          <h3 class="font-cinema text-sm font-bold text-gold">✅ Verified Free Indian Casting</h3>
+          <div class="p-3 rounded-xl bg-obsidian border border-slateBorder text-xs"><strong class="text-white">YRF Casting:</strong> Official YRF Casting App &amp; Instagram (@yrfcasting).</div>
+          <div class="p-3 rounded-xl bg-obsidian border border-slateBorder text-xs"><strong class="text-white">Mukesh Chhabra (MCCC):</strong> Official MCCC App &amp; Instagram (@castingchhabra).</div>
+          <div class="p-3 rounded-xl bg-obsidian border border-slateBorder text-xs"><strong class="text-white">Casting Bay &amp; Anti-Casting:</strong> Verified Instagram pages for OTT &amp; Indie calls.</div>
+        </div>
+        <div class="bg-studio border border-crimson/40 rounded-2xl p-4 space-y-2.5">
+          <h3 class="font-cinema text-sm font-bold text-crimson">🛡️ Golden Anti-Scam Rules</h3>
+          <div class="p-3 rounded-xl bg-obsidian border border-slateBorder text-xs text-slate-300"><strong class="text-crimson">✕ NEVER pay fees:</strong> Real casting directors NEVER charge for auditions or artist cards.</div>
+          <div class="p-3 rounded-xl bg-obsidian border border-slateBorder text-xs text-slate-300"><strong class="text-crimson">✕ No expensive portfolio:</strong> Natural daylight smartphone photos + 1-min self-tape are enough.</div>
+          <div class="p-3 rounded-xl bg-obsidian border border-slateBorder text-xs text-slate-300"><strong class="text-emerald-400">✓ Verify handles:</strong> Only send tapes to official blue-tick handles or apps.</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =================================================================== -->
+  <!-- MOBILE GLASSMORPHISM BOTTOM NAVIGATION BAR (md:hidden)              -->
+  <!-- =================================================================== -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-obsidian/90 backdrop-blur-xl border-t border-slateBorder bottom-nav">
+    <div class="grid grid-cols-5 max-w-lg mx-auto px-1 pt-1.5">
+      <button onclick="switchTab('today')" data-tab="today" class="mob-tab-btn flex flex-col items-center justify-center min-h-[48px] rounded-xl text-gold transition active:scale-95 cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
+        <span class="text-[10px] font-bold mt-0.5">Today</span>
+      </button>
+      <button onclick="switchTab('days')" data-tab="days" class="mob-tab-btn flex flex-col items-center justify-center min-h-[48px] rounded-xl text-slate-400 transition active:scale-95 cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <span class="text-[10px] font-semibold mt-0.5">106 Days</span>
+      </button>
+      <button onclick="switchTab('studio')" data-tab="studio" class="mob-tab-btn flex flex-col items-center justify-center min-h-[48px] rounded-xl text-slate-400 transition active:scale-95 cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+        <span class="text-[10px] font-semibold mt-0.5">Studio</span>
+      </button>
+      <button onclick="switchTab('body')" data-tab="body" class="mob-tab-btn flex flex-col items-center justify-center min-h-[48px] rounded-xl text-slate-400 transition active:scale-95 cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        <span class="text-[10px] font-semibold mt-0.5">Body</span>
+      </button>
+      <button onclick="switchTab('audition')" data-tab="audition" class="mob-tab-btn flex flex-col items-center justify-center min-h-[48px] rounded-xl text-slate-400 transition active:scale-95 cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+        <span class="text-[10px] font-semibold mt-0.5">Audition</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- =================================================================== -->
+  <!-- MODALS (SETTINGS/BACKUP + PIZZA RESET) & TOAST                      -->
+  <!-- =================================================================== -->
+  <!-- Settings & Backup Bottom Sheet / Modal -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-studio border-t sm:border border-slateBorder rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-cinema text-lg font-bold text-white">Settings &amp; Sync Backup</h3>
+        <button onclick="closeSettingsModal()" class="min-w-[36px] min-h-[36px] rounded-xl bg-obsidian text-slate-400 hover:text-white cursor-pointer">✕</button>
+      </div>
+      <p class="text-xs text-slate-400">Move your progress seamlessly between your phone and laptop using JSON Export / Import.</p>
+
+      <div class="space-y-2.5">
+        <button onclick="exportProgress()" class="w-full min-h-[44px] rounded-xl bg-gold text-obsidian font-bold text-xs active:scale-95 cursor-pointer">💾 Export Backup (.json)</button>
+
+        <label class="w-full min-h-[44px] rounded-xl bg-obsidian border border-slateBorder hover:border-gold/50 text-slate-200 font-semibold text-xs flex items-center justify-center cursor-pointer active:scale-95">
+          📂 Import Backup File (.json)
+          <input type="file" accept=".json,application/json" onchange="importProgressFile(event)" class="hidden" />
+        </label>
+
+        <div class="pt-2 border-t border-slateBorder/60">
+          <textarea id="import-json-paste" placeholder="Or paste JSON backup text here..." class="w-full h-16 bg-obsidian border border-slateBorder rounded-xl p-2.5 text-[11px] text-slate-300 focus:outline-none focus:border-gold"></textarea>
+          <button onclick="importProgressPaste()" class="mt-1.5 w-full min-h-[40px] rounded-xl bg-studioLight border border-slateBorder text-slate-200 font-semibold text-xs active:scale-95 cursor-pointer">Restore from Pasted JSON</button>
+        </div>
+
+        <div class="pt-2 border-t border-slateBorder/60 flex items-center justify-between gap-2">
+          <span class="text-xs text-rose-400 font-semibold">Danger Zone</span>
+          <button onclick="confirmResetStep()" id="reset-confirm-btn" class="min-h-[40px] px-4 rounded-xl bg-crimson/20 border border-crimson/50 text-rose-300 font-bold text-xs active:scale-95 cursor-pointer">🗑️ Reset All Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pizza Reset Protocol Modal -->
+  <div id="pizza-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-studio border-t sm:border border-gold/40 rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-cinema text-lg font-bold text-gold">🍕➡️💧 Pizza Reset Protocol</h3>
+        <button onclick="closePizzaModal()" class="min-w-[36px] min-h-[36px] rounded-xl bg-obsidian text-slate-400 hover:text-white cursor-pointer">✕</button>
+      </div>
+      <p class="text-xs text-slate-300">Zero guilt. Guilt causes stress, and stress causes more junk eating. Check off these 3 instant steps:</p>
+      <div class="space-y-2.5 text-xs">
+        <label class="flex items-center gap-3 p-3.5 rounded-xl bg-obsidian border border-slateBorder cursor-pointer">
+          <input type="checkbox" class="cinema-check" onchange="checkPizzaDone()" />
+          <span><strong class="text-white">Step 1:</strong> Drink 2 glasses of water right now to flush sodium.</span>
+        </label>
+        <label class="flex items-center gap-3 p-3.5 rounded-xl bg-obsidian border border-slateBorder cursor-pointer">
+          <input type="checkbox" class="cinema-check" onchange="checkPizzaDone()" />
+          <span><strong class="text-white">Step 2:</strong> Skip late-night biscuits/namkeen tonight &amp; sleep on time.</span>
+        </label>
+        <label class="flex items-center gap-3 p-3.5 rounded-xl bg-obsidian border border-slateBorder cursor-pointer">
+          <input type="checkbox" class="cinema-check" onchange="checkPizzaDone()" />
+          <span><strong class="text-white">Step 3:</strong> Win the very next meal with Dal, Roti, Curd, or Sprouts.</span>
+        </label>
+      </div>
+      <button onclick="closePizzaModal()" class="w-full min-h-[44px] rounded-xl bg-gold text-obsidian font-bold text-xs active:scale-95 cursor-pointer">Back in Character — Let's Go!</button>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION (Positioned cleanly above mobile bottom nav) -->
+  <div id="toast" class="fixed bottom-24 md:bottom-6 left-1/2 -translate-x-1/2 z-50 hidden bg-studio border border-gold/60 text-white px-4 py-2.5 rounded-full shadow-2xl text-xs font-semibold whitespace-nowrap"></div>
+
+  <script>
+    // =========================================================================
+    // 1. VERIFIED YOUTUBE VIDEO LIBRARIES (100% EXACT PRESERVED URLS)
+    // =========================================================================
+    const VIDEOS = {
+      mon: [
+        { url: "https://www.youtube.com/watch?v=zXGlEhefrJk", title: "How To Act Like Leonardo DiCaprio", channel: "The Actors Academy", cue: "Notice how Leo commits 100% physically before speaking a single word." },
+        { url: "https://www.youtube.com/watch?v=_N97CFeuWnE", title: "Leonardo DiCaprio Acting Advice", channel: "The Actors Academy", cue: "Observe how he prepares backstory and lets instincts take over on set." },
+        { url: "https://www.youtube.com/watch?v=w-KQemXlVB8", title: "How To Act On Camera with Chris Mack", channel: "Paris Meisner Studio", cue: "Watch how subtle eye movements replace big stage gestures on camera." },
+        { url: "https://www.youtube.com/watch?v=Y0DuF9ScmXI", title: "Michael Caine Teaches Acting In Film (Part 1: Watch 00:00–15:00)", channel: "BBC Workshop", cue: "Notice Caine's rule on blinking and listening to the other actor." },
+        { url: "https://www.youtube.com/watch?v=Y0DuF9ScmXI", title: "Michael Caine Teaches Acting In Film (Part 2: Watch 15:00–30:00)", channel: "BBC Workshop", cue: "Study how he hits camera marks without looking down." },
+        { url: "https://www.youtube.com/watch?v=Na3qaXlrjXE", title: "Free Acting Masterclass: 3P + 3C Camera Formula (Part 1: Watch 00:00–15:00)", channel: "Join to Bollywood", cue: "Write down the 3P framework and apply it to tonight's drill." },
+        { url: "https://www.youtube.com/watch?v=ZOcZ-aT07Cw", title: "How to Create a Character with Samuel L. Jackson", channel: "MasterClass", cue: "See how he builds a character's physical walk and voice rhythm." },
+        { url: "https://www.youtube.com/watch?v=Y0DuF9ScmXI", title: "Michael Caine Teaches Acting In Film (Part 3: Watch 30:00–45:00)", channel: "BBC Workshop", cue: "Observe the difference between close-up and wide-shot energy." },
+        { url: "https://www.youtube.com/watch?v=YX6kS91wGFg", title: "Believable Emotion Session (Part 1: Watch 00:00–15:00)", channel: "Wendy Alane Wright", cue: "Focus on how she strips away 'fake acting' to find real honesty." },
+        { url: "https://www.youtube.com/watch?v=usqUrdA_R3I", title: "Leonardo DiCaprio Reveals Stories Behind His Most Iconic Movies", channel: "TIME", cue: "Notice how deeply Leo collaborates with directors like Scorsese." },
+        { url: "https://www.youtube.com/watch?v=Y0DuF9ScmXI", title: "Michael Caine Teaches Acting In Film (Part 4: Watch 45:00–60:00)", channel: "BBC Workshop", cue: "Watch how Caine handles props naturally during dialogue." },
+        { url: "https://www.youtube.com/watch?v=Na3qaXlrjXE", title: "Free Acting Masterclass: 3P + 3C Camera Formula (Part 2: Watch 15:00–29:00)", channel: "Join to Bollywood", cue: "Master the 3C camera presence rules for self-tapes." },
+        { url: "https://www.youtube.com/watch?v=kauo3Hj1lt4", title: "Sir Michael Caine & Morgan Freeman Discuss Acting Techniques", channel: "Actors Talk", cue: "Notice their shared philosophy: stillness is power." },
+        { url: "https://www.youtube.com/watch?v=Y0DuF9ScmXI", title: "Michael Caine Teaches Acting In Film (Part 5: Watch 60:00–75:00)", channel: "BBC Workshop", cue: "Study how he adjusts vocal volume for intimate close-ups." },
+        { url: "https://www.youtube.com/watch?v=kAM-xBORk1E", title: "How to Shoot A Self-Audition Video: Full Details & Tips", channel: "JoinFilms", cue: "Note exact framing, lighting, and eye-line rules for your April tape." }
+      ],
+      tue: [
+        { url: "https://www.youtube.com/watch?v=KmOAznOQX-g", title: "Secrets From Psychology That Make People Respect You", channel: "Charisma on Command", cue: "Spot the 2 body-language shifts that immediately raise perceived status." },
+        { url: "https://www.youtube.com/watch?v=_PZKok5_KVA", title: "How To Be Confident In Any Social Situation — Tom Holland", channel: "Charisma on Command", cue: "Notice how Tom uses self-deprecating humor without lowering his value." },
+        { url: "https://www.youtube.com/watch?v=tYv44wQYePg", title: "How to Win a Negotiation — FBI Hostage Chief Chris Voss", channel: "Big Think", cue: "Learn 'Tactical Empathy' and practice mirroring 1 person today." },
+        { url: "https://www.youtube.com/watch?v=g0kzHjmvuYQ", title: "13 Years of Communication Skills (Part 1: Watch 00:00–18:00)", channel: "Vinh Giang", cue: "Identify which vocal habit is currently holding your confidence back." },
+        { url: "https://www.youtube.com/watch?v=eA0VLwFIPUQ", title: "How To Build Quiet Confidence Under Fire — Tommy Shelby", channel: "Charisma on Command", cue: "Watch how slow blinking and silence create an intense aura." },
+        { url: "https://www.youtube.com/watch?v=V-IVYaRJ9Ow", title: "Top 10 Most Powerful Negotiation & Sales Tips", channel: "Chris Voss", cue: "Note how asking 'How' and 'What' questions gives you control." },
+        { url: "https://www.youtube.com/watch?v=g0kzHjmvuYQ", title: "13 Years of Communication Skills (Part 2: Watch 18:00–36:00)", channel: "Vinh Giang", cue: "Study how hand gestures amplify your spoken words." },
+        { url: "https://www.youtube.com/watch?v=bybyB_G9yGA", title: "Stop Defending Yourself: Power Move — Harvey Specter", channel: "Charisma on Command", cue: "Notice how refusing to get defensive flips the power dynamic." },
+        { url: "https://www.youtube.com/watch?v=F2c-T2RFV40", title: "3 Magic Words For Closing Sales", channel: "Alex Hormozi", cue: "Understand the psychology of certainty and clear framing." },
+        { url: "https://www.youtube.com/watch?v=CbmMORCP_AY", title: "5 Tips To Radiate A Cool Attractive Aura — Matthew McConaughey", channel: "Charisma on Command", cue: "Observe his relaxed vocal drawl and unhurried energy." },
+        { url: "https://www.youtube.com/watch?v=ZG0S-4oNNuI", title: "How to Get The Truth Without Asking Directly", channel: "Chris Voss", cue: "Practice using 'It seems like...' labels in a real conversation." },
+        { url: "https://www.youtube.com/watch?v=g0kzHjmvuYQ", title: "13 Years of Communication Skills (Part 3: Watch 36:00–53:00)", channel: "Vinh Giang", cue: "Apply the storytelling structure to your 60-second intro." },
+        { url: "https://www.youtube.com/watch?v=U40qvUiefQo", title: "30 Day Plan to Master Your Communication", channel: "Vinh Giang", cue: "Pick 1 daily vocal drill to lock in before your April auditions." },
+        { url: "https://www.youtube.com/watch?v=35Q4krRIz9o", title: "5 'Low Status' Speaking Habits That Make You Sound Weak", channel: "Vinh Giang", cue: "Record yourself for 30 seconds and eliminate these 5 habits." },
+        { url: "https://www.youtube.com/watch?v=PiNN-HmHu7A", title: "9 Habits for Clearer Speaking", channel: "Vinh Giang", cue: "Focus on articulation and pausing before key phrases." }
+      ],
+      wed: [
+        { url: "https://www.youtube.com/watch?v=IkDONK7ECt0", title: "How to Make Your Audience Feel — Emotion Theory in Movies", channel: "StudioBinder", cue: "See how directors engineer audience emotion before a single line is spoken." },
+        { url: "https://www.youtube.com/watch?v=wLfZL9PZI9k", title: "Ultimate Guide to Camera Angles Explained", channel: "StudioBinder", cue: "Notice how low vs. high angles change an actor's power on screen." },
+        { url: "https://www.youtube.com/watch?v=5V-k-p4wzxg", title: "The Silence of the Lambs: Who Wins the Scene?", channel: "Every Frame a Painting", cue: "Study how eye-line and lens proximity manipulate the audience." },
+        { url: "https://www.youtube.com/watch?v=lINVnA3rVIE", title: "Color Theory in Film — Color Psychology for Directors", channel: "StudioBinder", cue: "Watch how color palettes secretly signal mood and character arcs." },
+        { url: "https://www.youtube.com/watch?v=o-4rk3T8PbQ", title: "How Kubrick, Spielberg, and Inarritu Stage Their Scenes", channel: "StudioBinder", cue: "Observe how moving actors in depth tells a story without cuts." },
+        { url: "https://www.youtube.com/watch?v=kDzUx6t09tg", title: "How to Direct Actors — Advice from the Greats", channel: "StudioBinder", cue: "Learn what directors actually want from an actor during a take." },
+        { url: "https://www.youtube.com/watch?v=lwVlyD-1VKc", title: "Blocking Actors for Realistic Performances", channel: "FilmSkills", cue: "See how physical distance between two actors creates tension." },
+        { url: "https://www.youtube.com/watch?v=BWgcb7uiO7c", title: "Roger Deakins on Blocking, Staging & Composition", channel: "StudioBinder", cue: "Notice how lighting and blocking work together to guide the viewer's eye." },
+        { url: "https://www.youtube.com/watch?v=EqTn6lfRNow", title: "How Back to the Future Uses Perfect Blocking to Tell the Story", channel: "StudioBinder", cue: "Count how many story beats happen purely through movement." },
+        { url: "https://www.youtube.com/watch?v=0CaDZamA2ok", title: "Christopher Nolan on Directing", channel: "BAFTA Guru", cue: "Listen to how Nolan thinks about audience perspective and pacing." },
+        { url: "https://www.youtube.com/watch?v=JPe1x9L6tMY", title: "20 Screenwriting Tips from Christopher Nolan", channel: "Outstanding Screenplays", cue: "Note how structure and mystery hook an audience from minute one." },
+        { url: "https://www.youtube.com/watch?v=IkDONK7ECt0", title: "Re-Study: How to Make Your Audience Feel", channel: "StudioBinder", cue: "Apply 1 emotion-theory concept to your own monologue tonight." },
+        { url: "https://www.youtube.com/watch?v=kDzUx6t09tg", title: "Re-Study: How to Direct Actors", channel: "StudioBinder", cue: "Direct yourself in your self-tape using 'action verbs'." },
+        { url: "https://www.youtube.com/watch?v=wLfZL9PZI9k", title: "Re-Study: Camera Angles for Self-Tapes", channel: "StudioBinder", cue: "Set your phone at exact eye-level for maximum honesty." },
+        { url: "https://www.youtube.com/watch?v=5V-k-p4wzxg", title: "Master Review: Who Wins the Scene?", channel: "Every Frame a Painting", cue: "Ask yourself: Who wins the scene in your audition monologue?" }
+      ],
+      thu: [
+        { url: "https://www.youtube.com/watch?v=V129JjCfQX4", title: "How to Improve Hindi Diction for Actors", channel: "Join to Bollywood", cue: "Practice the exact mouth-opening exercises for crisp Hindi consonants." },
+        { url: "https://www.youtube.com/watch?v=so9l8homNCE", title: "5 Easy Vocal Exercises To Develop A Powerful Voice", channel: "Vinh Giang", cue: "Do all 5 warmups right now—feel the resonance in your chest." },
+        { url: "https://www.youtube.com/watch?v=1wHnKBERxPE", title: "Hindi Urdu Pronunciation & Diction for Bollywood", channel: "Bollywood Diction", cue: "Master the nukta sounds (क़, ख़, ग़, ज़, फ़) for authentic dialogue." },
+        { url: "https://www.youtube.com/watch?v=T0FHbyDeJ2k", title: "Voice Modulation Techniques in Hindi", channel: "Public Speaking Academy", cue: "Notice how pitch variation brings flat Hindi lines to life." },
+        { url: "https://www.youtube.com/watch?v=o8qy4Gtw2xs", title: "Voice Modulation Techniques In Acting with Saurabh Sachdeva", channel: "Acting Craft", cue: "Watch how emotion naturally drives vocal modulation—never fake it." },
+        { url: "https://www.youtube.com/watch?v=PiNN-HmHu7A", title: "9 Habits for Clearer Speaking", channel: "Vinh Giang", cue: "Slow down by 15% and finish the last syllable of every word." },
+        { url: "https://www.youtube.com/watch?v=V129JjCfQX4", title: "Hindi Diction Drill — Round 2", channel: "Join to Bollywood", cue: "Read 1 paragraph of Hindi news aloud with a pen/cork articulation drill." },
+        { url: "https://www.youtube.com/watch?v=so9l8homNCE", title: "Vocal Power Warmup — Round 2", channel: "Vinh Giang", cue: "Compare your voice recording today vs. Week 1." },
+        { url: "https://www.youtube.com/watch?v=1wHnKBERxPE", title: "Urdu Nuance & Rhythm Practice", channel: "Bollywood Diction", cue: "Practice 5 Urdu words smoothly inside everyday Hinglish sentences." },
+        { url: "https://www.youtube.com/watch?v=o8qy4Gtw2xs", title: "Saurabh Sachdeva Voice Study — Round 2", channel: "Acting Craft", cue: "Deliver the same line 3 ways: whispered threat, warm joke, quiet grief." },
+        { url: "https://www.youtube.com/watch?v=T0FHbyDeJ2k", title: "Hindi Voice Modulation — Round 2", channel: "Public Speaking Academy", cue: "Focus on strategic pauses before punchlines or emotional reveals." },
+        { url: "https://www.youtube.com/watch?v=35Q4krRIz9o", title: "Eliminate Weak Speaking Habits", channel: "Vinh Giang", cue: "Remove uptalk (rising pitch at the end of statements)." },
+        { url: "https://www.youtube.com/watch?v=DhEyg68MtI4", title: "Actor Self Intro Kaise De: Audition Tips", channel: "JoinFilms", cue: "Script your crisp 45-second Hindi/English Actor Introduction." },
+        { url: "https://www.youtube.com/watch?v=so9l8homNCE", title: "Pre-Audition Vocal Warmup", channel: "Vinh Giang", cue: "Use this 5-minute routine before every single self-tape." },
+        { url: "https://www.youtube.com/watch?v=o8qy4Gtw2xs", title: "Final Voice Polish with Saurabh Sachdeva", channel: "Acting Craft", cue: "Trust your natural voice—grounded, clear, and unforced." }
+      ],
+      fri: [
+        { url: "https://www.youtube.com/watch?v=VUW1LjBO_4A", title: "Shutter Island: The Truth Scene Study — Watch Leo's Eyes", channel: "Scene Study", cue: "Watch Leo's eyes the exact second denial cracks into heartbreak." },
+        { url: "https://www.youtube.com/watch?v=z2m_-SnsSGs", title: "Leonardo DiCaprio Sudden Change in Emotion — Wolf of Wall Street", channel: "Acting Study", cue: "Notice the micro-beat between charm and explosive anger." },
+        { url: "https://www.youtube.com/watch?v=fjWtYNmyP_k", title: "How SHUTTER ISLAND Defines Guilt (Film & Acting Analysis)", channel: "Film Analysis", cue: "See how Scorsese plants clues in body language and framing." },
+        { url: "https://www.youtube.com/watch?v=gne3jpFxVe0", title: "Shutter Island: Leonardo DiCaprio x Ted Levine Tension Scene", channel: "Scene Study", cue: "Observe how stillness and quiet breathing build unbearable tension." },
+        { url: "https://www.youtube.com/watch?v=6TimLP3iXoY", title: "Nawazuddin Siddiqui on 'Less is More' in Acting", channel: "Acting Masterclass", cue: "Learn why underplaying an emotion makes it 10x more believable." },
+        { url: "https://www.youtube.com/watch?v=YX6kS91wGFg", title: "Believable Emotion Session (Part 2: Watch 15:00–30:00)", channel: "Wendy Alane Wright", cue: "Practice connecting a line to a real personal memory." },
+        { url: "https://www.youtube.com/watch?v=xlxMsmNQ38g", title: "How to Nail Monologues Every Time", channel: "The Actor's Room", cue: "Always picture a specific person sitting just off-camera." },
+        { url: "https://www.youtube.com/watch?v=YX6kS91wGFg", title: "Believable Emotion Session (Part 3: Watch 30:00–45:00)", channel: "Wendy Alane Wright", cue: "Focus on 'The Moment Before'—start the scene already in emotion." },
+        { url: "https://www.youtube.com/watch?v=Y0DuF9ScmXI", title: "Michael Caine Acting In Film (Part 6: Watch 75:00–97:00)", channel: "BBC Workshop", cue: "Watch the final Q&A on staying calm and authentic on set." },
+        { url: "https://www.youtube.com/watch?v=VUW1LjBO_4A", title: "Re-Study: Shutter Island Truth Scene", channel: "Scene Study", cue: "Try recreating the quiet emotional restraint in your own Hinglish monologue." },
+        { url: "https://www.youtube.com/watch?v=6TimLP3iXoY", title: "Re-Study: Nawazuddin 'Less is More'", channel: "Acting Masterclass", cue: "Do a take at 30% energy—let the camera come to you." },
+        { url: "https://www.youtube.com/watch?v=z2m_-SnsSGs", title: "Re-Study: Sudden Emotional Shift", channel: "Acting Study", cue: "Practice shifting from calm smile to serious warning in 1 breath." },
+        { url: "https://www.youtube.com/watch?v=xlxMsmNQ38g", title: "Monologue Polish — Beat Changes", channel: "The Actor's Room", cue: "Mark 3 clear 'beat changes' in your Audition Launchpad monologue." },
+        { url: "https://www.youtube.com/watch?v=gne3jpFxVe0", title: "Tension & Listening Study", channel: "Scene Study", cue: "Remember: acting is reacting. Listen even in a solo monologue." },
+        { url: "https://www.youtube.com/watch?v=fjWtYNmyP_k", title: "Final Shutter Island Master Study", channel: "Film Analysis", cue: "Combine director's vision + actor's truth in your final self-tape." }
+      ],
+      sat: [
+        { url: "https://www.youtube.com/watch?v=QHdbYD-2huI", title: "Easy Bollywood Dance For Beginners — Ainvayi Ainvayi", channel: "Fitness Dance With Rahul", cue: "Forget perfection—focus on smiling, shoulder bounce, and rhythm." },
+        { url: "https://www.youtube.com/watch?v=2kgTZ2npQQI", title: "Easy Bollywood Dance Steps Using One Footwork", channel: "Tanvi Karekar", cue: "Master this one footwork—it unlocks 80% of Bollywood party songs." },
+        { url: "https://www.youtube.com/watch?v=xAG8IcwvC5A", title: "Mauja Hi Mauja — Bollywood Calorie-Burning Beginner Dance", channel: "Bollywood Dance Fitness", cue: "High energy! Great for fat burn and loosening stiff shoulders." },
+        { url: "https://www.youtube.com/watch?v=XqzVOZWBRy0", title: "Uncha Lamba Kad — Beginner Bollywood Dance Fitness", channel: "Bollywood Dance Fitness", cue: "Focus on eye contact with the mirror/camera while grooving." }
+      ],
+      sun: [
+        { url: "https://www.youtube.com/watch?v=usqUrdA_R3I", title: "Sunday Cinema Essay: Leonardo DiCaprio Iconic Movies", channel: "TIME", cue: "Review your week's phone takes. Note 1 improvement for next week." },
+        { url: "https://www.youtube.com/watch?v=0CaDZamA2ok", title: "Sunday Director's Chair: Christopher Nolan on Directing", channel: "BAFTA Guru", cue: "Write 3 lines in your Director's Diary about a movie scene you loved." },
+        { url: "https://www.youtube.com/watch?v=kauo3Hj1lt4", title: "Sunday Legends: Michael Caine & Morgan Freeman", channel: "Actors Talk", cue: "Watch your best camera take from this week with the sound OFF first." },
+        { url: "https://www.youtube.com/watch?v=DhEyg68MtI4", title: "Sunday Audition Prep: Actor Self Intro Kaise De", channel: "JoinFilms", cue: "Record a fresh 45-second Actor Intro and save your best take." },
+        { url: "https://www.youtube.com/watch?v=kAM-xBORk1E", title: "Sunday Self-Tape Check: Full Details & Tips", channel: "JoinFilms", cue: "Check your lighting, audio, and plain-wall background." }
+      ],
+      fitness: [
+        { url: "https://www.youtube.com/watch?v=wv9weDQqaiI", title: "15 Min Full Body Workout — No Equipment", channel: "THENX", type: "WORKOUT" },
+        { url: "https://www.youtube.com/watch?v=rSohL4gWm9A", title: "20 Min Upper Body & Push-up Progression", channel: "SELF", type: "CHEST & PUSH-UP" },
+        { url: "https://www.youtube.com/watch?v=JFzEp-wwRKk", title: "15 Min Fat Melting HIIT Cardio", channel: "BullyJuice", type: "FAT BURN" },
+        { url: "https://www.youtube.com/watch?v=QHdbYD-2huI", title: "Easy Bollywood Dance — Ainvayi Ainvayi", channel: "Fitness Dance With Rahul", type: "DANCE GROOVE" },
+        { url: "https://www.youtube.com/watch?v=gnTzk1yUHB4", title: "15 Min Full Body Fat-Burn & Strength", channel: "THENX", type: "WORKOUT" },
+        { url: "https://www.youtube.com/watch?v=2kgTZ2npQQI", title: "Easy Bollywood Dance One Footwork", channel: "Tanvi Karekar", type: "DANCE GROOVE" },
+        { url: "https://www.youtube.com/watch?v=h5tFiJVTQBw", title: "15 Min Full Body Workout — No Repeats", channel: "TIFF x DAN", type: "WORKOUT" },
+        { url: "https://www.youtube.com/watch?v=Eq4qBpBa07I", title: "20 Min Fat Burning Workout — No Equipment", channel: "THENX", type: "FAT BURN" },
+        { url: "https://www.youtube.com/watch?v=xAG8IcwvC5A", title: "Mauja Hi Mauja — Beginner Dance", channel: "Bollywood Dance", type: "DANCE GROOVE" },
+        { url: "https://www.youtube.com/watch?v=XqzVOZWBRy0", title: "Uncha Lamba Kad — Dance Fitness", channel: "Bollywood Dance", type: "DANCE GROOVE" }
+      ]
+    };
+
+    const NIGHT_DRILLS = {
+      mon: [
+        "60-sec Camera Monologue: Deliver 4 lines from 'Room 402' focusing purely on eye stillness.",
+        "Silent Emotion Take: Record 30 sec on phone showing 3 emotions (calm -> suspicion -> relief) with ZERO words.",
+        "Michael Caine Listening Drill: Sit in front of camera for 45 sec and react silently to an imaginary friend's bad news.",
+        "Character Walk & Posture: Practice walking into frame with confident shoulders, pausing, and hitting your mark."
+      ],
+      tue: [
+        "60-sec Random Object Sales Pitch: Pick an item on your desk and sell it on camera with zero 'umm/like' fillers.",
+        "Chris Voss Mirroring Prep: Rehearse 3 'It seems like...' empathy responses aloud in a calm FM-DJ voice.",
+        "Eye-Contact Hold: Record yourself explaining your favorite movie to the camera lens without looking away.",
+        "Status Shift Drill: Say 'I need a minute' first in low-status nervous tone, then in calm Tommy Shelby tone."
+      ],
+      wed: [
+        "Director's Eye Breakdown: Pick a 60-sec scene from any film and count every camera cut + angle change.",
+        "Self-Blocking Drill: Enter your room frame, sit at your desk, and deliver 2 lines while using a water bottle naturally.",
+        "Lighting Test: Test 2 angles near your window/lamp to find the most flattering cinematic lighting on your face.",
+        "Story Beat Sketch: Write a 3-sentence movie idea (Setup, Twist, Payoff) in your Director's Diary."
+      ],
+      thu: [
+        "Vinh Giang 5-Min Vocal Warmup + read 10 lines of Hindi/Hinglish aloud with crisp articulation.",
+        "Tongue Twister Sprint: Repeat 'Kaccha papad pakka papad' & 'Chandu ke chacha' 10 times cleanly, slow to fast.",
+        "Pitch & Pause Drill: Record your 45-second Actor Intro with a clear 1-second pause between Name, Age, and City.",
+        "Volume & Whisper Take: Deliver 3 lines from 'Ek Chance' first in a whisper, then projected across the room."
+      ],
+      fri: [
+        "Moment Before Drill: Spend 30 sec breathing into the emotion BEFORE hitting record on your monologue.",
+        "Sudden Shift Take: Record 30 sec shifting from a genuine warm smile to dead-serious intensity in 1 breath.",
+        "Less-is-More Take: Record your monologue at 30% energy—let your eyes do 80% of the acting.",
+        "Beat Change Practice: Mark 3 emotional shifts in 'Room 402' and clearly hit each beat on camera."
+      ],
+      sat: [
+        "Freestyle 3-Min Groove: Put on 1 upbeat Bollywood track and move freely in your room—zero self-judgment.",
+        "Mirror Rhythm Check: Practice shoulder isolations and relaxed hand gestures for 10 mins.",
+        "Body Looseness Shakeout: 5 mins full-body stretch + jaw/neck tension release for relaxed camera presence.",
+        "Energy Reset: Record a 20-sec high-energy smile & wave to the camera to kill camera shyness."
+      ],
+      sun: [
+        "Weekly Self-Tape Review: Watch your best 2 takes from this week. Write 1 strength & 1 fix in your Diary.",
+        "Fresh Actor Intro Take: Record Front, Left Profile, and Right Profile in good daylight.",
+        "Cinema Reflection: Write 3 lines on what you learned about human psychology this week.",
+        "Clean Reset: Plan your clean hostel meals and JEE/Board priorities for Monday."
+      ]
+    };
+
+    const THEME_MAP = {
+      1: { key: 'mon', label: 'Screen Acting & DiCaprio Craft' },
+      2: { key: 'tue', label: 'Sales, Persuasion & Social Psychology' },
+      3: { key: 'wed', label: 'Filmmaking, Blocking & Audience Psychology' },
+      4: { key: 'thu', label: 'Bollywood Hindi/Urdu Diction & Voice' },
+      5: { key: 'fri', label: 'Scene Breakdown & Emotional Realism' },
+      6: { key: 'sat', label: 'Bollywood Dance Groove & Body Looseness' },
+      0: { key: 'sun', label: 'Weekly Self-Tape Review & Cinema Reset' }
+    };
+
+    const SCHEDULE_BLOCKS = [
+      { start: 390, end: 420, time: '06:30 – 07:00', title: 'Wake Up, 500ml Water + 15-Min Workout / Dance', desc: 'Morning dopamine, fat burn, open chest posture.', tag: 'BODY', color: 'border-emerald-500/40 text-emerald-400' },
+      { start: 420, end: 810, time: '07:00 – 13:30', title: 'School / Deep JEE & Board Study Blocks', desc: 'Physics, Maths, Chemistry active problem-solving.', tag: 'ACADEMIC', color: 'border-blue-500/40 text-blue-400' },
+      { start: 810, end: 855, time: '13:30 – 14:15', title: 'LUNCH + WATCH BLOCK (15–20m Video)', desc: 'Watch today’s curated Acting/Filmmaking/Sales video.', tag: 'CINEMA', color: 'border-gold/50 text-gold' },
+      { start: 855, end: 1170, time: '14:15 – 19:30', title: 'Afternoon Study + Library + Revision', desc: 'Mocks, NCERT Board writing, PYQs + 5m stretches.', tag: 'ACADEMIC', color: 'border-blue-500/40 text-blue-400' },
+      { start: 1170, end: 1200, time: '19:30 – 20:00', title: 'Walk / Social Micro-Challenge', desc: 'Fresh air + 1 real conversation or vocal humming.', tag: 'SOCIAL', color: 'border-amber-500/40 text-amber-400' },
+      { start: 1200, end: 1245, time: '20:00 – 20:45', title: 'DINNER + SCENE STUDY (15m)', desc: 'Clean high-protein hostel dinner + scene study.', tag: 'CINEMA', color: 'border-gold/50 text-gold' },
+      { start: 1245, end: 1265, time: '20:45 – 21:05', title: 'NIGHT SOLO ACTOR DRILL (15–20m)', desc: 'Camera take, diction, or 60s improv + Diary note.', tag: 'CRAFT', color: 'border-crimson/50 text-crimson' },
+      { start: 1265, end: 1380, time: '21:05 – 23:00', title: 'Mistake Ledger / Formula Revision', desc: 'Calm review of today’s JEE/Board mistakes.', tag: 'REVISION', color: 'border-blue-500/40 text-blue-400' },
+      { start: 1380, end: 1830, time: '23:00 – 06:30', title: 'Deep Sleep (7.5 Hours)', desc: 'Essential for fat loss, voice recovery & memory.', tag: 'SLEEP', color: 'border-purple-500/40 text-purple-400' }
+    ];
+
+    const SOCIAL_CHALLENGES = [
+      "Level 1: Hold comfortable 3-second eye contact and smile at a shopkeeper or mess staff.",
+      "Level 2: Ask a classmate an open-ended question ('How did you solve that?') and listen deeply.",
+      "Level 3: Use Chris Voss's Mirroring (repeat the last 2-3 words) once in a casual chat.",
+      "Level 4: Give one genuine, specific compliment to a friend or teacher with a calm voice.",
+      "Level 5: Speak 15% slower than usual during a 2-minute conversation—zero rushing.",
+      "Level 6: Start a brief 30-second friendly chat with someone in your hostel you rarely talk to.",
+      "Level 7: Explain a movie plot you love in 60 seconds using vocal pauses and hand gestures.",
+      "Level 8: Practice 'Stop Defending Yourself'—if teased, smile calmly and play along.",
+      "Level 9: Use Tactical Empathy ('It seems like you're stressed about...') with a friend.",
+      "Level 10: Pitch a 30-second short film idea or introduce yourself as an aspiring actor with pride."
+    ];
+
+    const AUDITION_STEPS = [
+      "Plain, uncluttered wall background (neutral white, grey, or cream).",
+      "Smartphone placed horizontally (16:9 landscape) at exact eye level.",
+      "Natural window light facing you (never behind you) for clear eyes.",
+      "Quiet room with fan off during the 60-sec take for crisp audio.",
+      "1-Min Actor Intro: Name, Age, Height, Languages, City + Front, Left & Right Profiles.",
+      "Monologue 1 ('Room 402') recorded in mid-close-up (chest up) with clean eye-line.",
+      "Monologue 2 ('Ek Chance') recorded in natural daylight with grounded realism.",
+      "Installed YRF Casting & MCCC apps and verified official Instagram casting handles."
+    ];
+
+    const IMPROV_OBJECTS = ["Ballpoint Pen", "Steel Water Bottle", "Half-Eaten Roti", "Physics NCERT Book", "Broken Earphones", "Hostel Room Key", "Pillow", "Smartphone Charger", "Notebook", "Coffee Mug"];
+    const IMPROV_TWISTS = [
+      "Sell it to a skeptical shark investor",
+      "Confess a Shutter Island-style secret about it",
+      "Calmly negotiate its price like Chris Voss",
+      "Treat it like the last artifact on Earth",
+      "Pitch it with Tommy Shelby quiet confidence",
+      "Convince a film director to cast it in their movie"
+    ];
+
+    const MONOLOGUES = {
+      room402: {
+        moment: "You just found your own notebook hidden under your roommate's bed, with pages torn out.",
+        verb: "To corner / To expose the lie without losing control.",
+        tip: "🎬 DiCaprio Tip: Start quiet and controlled. Let the panic leak through your eyes before your voice rises.",
+        text: `"Ruk ja. Darwaza band kar. Main pagal nahi hoon, Rohan... aur tu mujhe yeh bolna band kar ki main overthink kar raha hoon.\n\nKal raat 2 baje jab light gayi thi, maine tujhe dekha tha. Meri diary tere haath mein thi.\n\n(Beat — breathe, drop voice)\n\nTu mujhe roz bolta hai na ki main bhool jata hoon? Ki mujhe neend ki zaroorat hai? Toh phir yeh bata... jo page maine kal subah khud likha tha, woh tere bag ke andar kya kar raha tha?\n\nChup mat reh! Aankhon mein dekh ke bol... kya sach mein main hi woh insaan hoon, ya tu mujhe kuch chhupane pe majboor kar raha hai?"`
+      },
+      ekchance: {
+        moment: "Your older brother just laughed at your dream of acting and told you to be 'practical.'",
+        verb: "To earn respect / To make him finally see the real you.",
+        tip: "🎬 Nawazuddin Tip: Less is more. Don't 'act' sad—talk to him like a real person sitting 3 feet away.",
+        text: `"Bhaiya, aapne kabhi notice kiya hai ki jab bhi main kuch dil se bolta hoon, aap has dete ho?\n\nMaine kabhi padhai se bhaagne ki baat nahi ki. Exams de raha hoon, roz mehnat kar raha hoon, kyunki mujhe pata hai zimmedari kya hoti hai. Par iska matlab yeh nahi ki mere andar jo aag hai, main usse maar doon.\n\n(Beat — soften, genuine smile)\n\nMujhe bas itna pata hai ki jab main camera ke saamne hota hoon na... pehli baar mujhe lagta hai main zinda hoon.\n\nMain aapse paise nahi maang raha, na koi shortcut. Bas ek baar, sirf ek baar, mujhe bina judge kiye dekh lijiye."`
+      }
+    };
+
+    // =========================================================================
+    // 2. STATE MANAGEMENT (PRESERVING EXACT KEY 'project_cinema_v1')
+    // =========================================================================
+    const STORAGE_KEY = 'project_cinema_v1';
+    let state = {
+      examMode: false,
+      days: {},
+      water: 0,
+      cleanStreak: 0,
+      social: {},
+      audition: {},
+      pushupsToday: 0,
+      pushupSets: 0,
+      customScript: ""
+    };
+
+    let allDaysData = [];
+    let selectedDayNum = 1;
+    let currentPhaseFilter = 'all';
+    let currentWeekFilter = 'all';
+    let currentMonoKey = 'room402';
+    let resetArmed = false;
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) state = { ...state, ...JSON.parse(saved) };
+      } catch (e) { console.error(e); }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch (e) { console.error(e); }
+    }
+
+    // =========================================================================
+    // 3. GENERATE 106 DAYS (Dec 23, 2026 – Apr 7, 2027)
+    // =========================================================================
+    function generate106Days() {
+      const start = new Date(2026, 11, 23);
+      const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const counters = { mon: 0, tue: 0, wed: 0, thu: 0, fri: 0, sat: 0, sun: 0 };
+      const list = [];
+
+      for (let i = 0; i < 106; i++) {
+        const d = new Date(start.getTime());
+        d.setDate(start.getDate() + i);
+        const dayNum = i + 1;
+        const weekNum = Math.min(15, Math.floor(i / 7) + 1);
+        const dow = d.getDay();
+        const theme = THEME_MAP[dow];
+        const formattedDate = `${dayNames[dow]}, ${monthNames[d.getMonth()]} ${d.getDate()}`;
+        const isoDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+        let phase = 1, phaseName = 'P1: Foundations', phaseColor = 'bg-gold/15 text-gold border-gold/30';
+        if (dayNum >= 27 && dayNum <= 37) { phase = 2; phaseName = 'P2: JEE Stealth'; phaseColor = 'bg-crimson/20 text-rose-300 border-crimson/40'; }
+        else if (dayNum >= 38 && dayNum <= 90) { phase = 3; phaseName = 'P3: Boards + Craft'; phaseColor = 'bg-blue-500/15 text-blue-300 border-blue-500/30'; }
+        else if (dayNum >= 91) { phase = 4; phaseName = 'P4: Audition Launch'; phaseColor = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'; }
+
+        const idx = counters[theme.key]++;
+        list.push({
+          dayNum, weekNum, dowShort: dayNames[dow], dateNum: d.getDate(), formattedDate, isoDate,
+          phase, phaseName, phaseColor, themeLabel: theme.label,
+          lunchVideo: VIDEOS[theme.key][idx % VIDEOS[theme.key].length],
+          nightDrill: NIGHT_DRILLS[theme.key][idx % NIGHT_DRILLS[theme.key].length],
+          fitVideo: VIDEOS.fitness[i % VIDEOS.fitness.length]
+        });
+      }
+      return list;
+    }
+
+    function getRealTodayDayNum() {
+      const now = new Date();
+      const iso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const match = allDaysData.find(d => d.isoDate === iso);
+      return match ? match.dayNum : 1;
+    }
+
+    // =========================================================================
+    // 4. TAB 1: TODAY'S CALL SHEET RENDERING
+    // =========================================================================
+    function renderDayPillStrip() {
+      const strip = document.getElementById('day-pill-strip');
+      const start = Math.max(1, selectedDayNum - 4);
+      const end = Math.min(106, selectedDayNum + 6);
+      let html = '';
+      for (let i = start; i <= end; i++) {
+        const d = allDaysData[i - 1];
+        const saved = state.days[i] || {};
+        const count = ['c1', 'c2', 'c3', 'c4', 'c5'].filter(k => saved[k]).length;
+        const active = i === selectedDayNum;
+        html += `
+          <button onclick="selectDay(${i})" class="shrink-0 min-w-[54px] py-2 px-2.5 rounded-xl border flex flex-col items-center transition active:scale-95 cursor-pointer ${
+            active ? 'bg-gold text-obsidian border-gold shadow-md shadow-gold/20' : 'bg-obsidian text-slate-300 border-slateBorder'
+          }">
+            <span class="text-[10px] font-bold uppercase ${active ? 'text-obsidian/80' : 'text-slate-400'}">${d.dowShort}</span>
+            <span class="text-sm font-extrabold">D${i}</span>
+            <span class="w-1.5 h-1.5 rounded-full mt-0.5 ${count === 5 ? (active ? 'bg-obsidian' : 'bg-emerald-400') : (count > 0 ? 'bg-amber-400' : 'bg-transparent')}"></span>
+          </button>
+        `;
+      }
+      strip.innerHTML = html;
+    }
+
+    function renderTodayView() {
+      const d = allDaysData[selectedDayNum - 1];
+      const saved = state.days[d.dayNum] || {};
+      const isStealth = state.examMode || d.phase === 2;
+      const completedCount = ['c1', 'c2', 'c3', 'c4', 'c5'].filter(k => saved[k]).length;
+      const circumference = 2 * Math.PI * 24; // r=24 -> ~150.8
+      const offset = circumference - (completedCount / 5) * circumference;
+
+      const phaseBadge = document.getElementById('today-phase-badge');
+      phaseBadge.className = `text-[10px] font-bold px-2.5 py-1 rounded-full border ${d.phaseColor}`;
+      phaseBadge.textContent = d.phaseName;
+
+      renderDayPillStrip();
+
+      const bodyAction = isStealth
+        ? `<div class="mt-2 flex flex-wrap items-center justify-between gap-2 bg-crimson/10 border border-crimson/30 rounded-xl p-2.5">
+             <span class="text-xs text-rose-200"><strong class="text-crimson">🧘 Stealth Reset (5m):</strong> 4-4-4-4 Box Breathing + Posture Stretch</span>
+             <button onclick="switchTab('studio'); switchSubTab('studio', 'breath')" class="min-h-[36px] px-3 rounded-lg bg-crimson text-white font-bold text-[11px] active:scale-95 cursor-pointer">Open Breathing Orb</button>
+           </div>`
+        : `<div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+             <span class="text-xs text-slate-300"><strong class="text-emerald-400">[${d.fitVideo.type}]</strong> ${d.fitVideo.title}</span>
+             <a href="${d.fitVideo.url}" target="_blank" rel="noopener noreferrer" class="min-h-[38px] inline-flex items-center gap-1 px-3.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold text-xs active:scale-95 transition">▶ Play Workout</a>
+           </div>`;
+
+      document.getElementById('today-call-sheet').innerHTML = `
+        <!-- Hero Call Sheet Header with Circular Progress Ring -->
+        <div class="bg-studio border ${completedCount === 5 ? 'border-gold shadow-lg shadow-gold/10' : 'border-slateBorder'} rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-4">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-gold uppercase tracking-wider">DAY ${d.dayNum} • ${d.formattedDate}</div>
+            <h2 class="font-cinema text-base sm:text-xl font-bold text-white mt-0.5 leading-snug">${d.themeLabel}</h2>
+            <p class="text-xs text-slate-400 mt-1">${completedCount === 5 ? '🏆 All 5 tasks wrapped! Great shoot today.' : `Complete ${5 - completedCount} more task${5 - completedCount === 1 ? '' : 's'} to wrap today.`}</p>
+          </div>
+          <div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
+            <svg class="w-16 h-16 -rotate-90" viewBox="0 0 56 56">
+              <circle cx="28" cy="28" r="24" fill="none" stroke="#1C2230" stroke-width="5"></circle>
+              <circle cx="28" cy="28" r="24" fill="none" stroke="${completedCount === 5 ? '#10B981' : '#E5A93C'}" stroke-width="5" stroke-linecap="round"
+                stroke-dasharray="${circumference}" stroke-dashoffset="${offset}" style="transition: stroke-dashoffset 0.4s ease;"></circle>
+            </svg>
+            <span class="absolute font-mono text-sm font-extrabold text-white">${completedCount}/5</span>
+          </div>
+        </div>
+
+        <!-- 5 Large Tap-Friendly Task Cards -->
+        <div class="space-y-3">
+          <!-- Task 1: Lunch Watch -->
+          <div class="bg-studio border ${saved.c1 ? 'border-gold/50' : 'border-slateBorder'} rounded-2xl p-4">
+            <div class="flex items-start gap-3">
+              <input type="checkbox" class="cinema-check mt-0.5" ${saved.c1 ? 'checked' : ''} onchange="toggleDayCheck(${d.dayNum}, 'c1', this.checked)" />
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-gold">1. Lunch Watch (15–20m)</span>
+                  <a href="${d.lunchVideo.url}" target="_blank" rel="noopener noreferrer" class="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 rounded-xl bg-gold hover:bg-goldSoft text-obsidian font-bold text-xs active:scale-95 transition">▶ Watch on YouTube</a>
+                </div>
+                <p class="font-bold text-white text-sm mt-1.5">${d.lunchVideo.title}</p>
+                <p class="text-xs text-slate-400">${d.lunchVideo.channel}</p>
+                <div class="mt-2 p-2.5 rounded-xl bg-obsidian border border-slateBorder/80 text-xs text-slate-300">
+                  <span class="text-gold font-bold">👁️ Director's Eye:</span> ${d.lunchVideo.cue}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Task 2: Dinner / Night Drill -->
+          <div class="bg-studio border ${saved.c2 ? 'border-amber-400/50' : 'border-slateBorder'} rounded-2xl p-4">
+            <div class="flex items-start gap-3">
+              <input type="checkbox" class="cinema-check mt-0.5" ${saved.c2 ? 'checked' : ''} onchange="toggleDayCheck(${d.dayNum}, 'c2', this.checked)" />
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">2. Dinner / Night Drill (${isStealth ? '5m Light' : '15–20m'})</span>
+                  <button onclick="launchQuickTimer(900, '15m Night Drill')" class="min-h-[36px] px-3 rounded-xl bg-amber-500/15 text-amber-300 border border-amber-500/30 font-bold text-[11px] active:scale-95 cursor-pointer">⏱ Launch 15m Timer</button>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-200 mt-1.5 leading-relaxed">${d.nightDrill}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Task 3: Body & Dance -->
+          <div class="bg-studio border ${saved.c3 ? 'border-emerald-400/50' : 'border-slateBorder'} rounded-2xl p-4">
+            <div class="flex items-start gap-3">
+              <input type="checkbox" class="cinema-check mt-0.5" ${saved.c3 ? 'checked' : ''} onchange="toggleDayCheck(${d.dayNum}, 'c3', this.checked)" />
+              <div class="flex-1 min-w-0">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400">3. Body &amp; Dance (${isStealth ? '5m Breathing' : '15–20m'})</span>
+                ${bodyAction}
+              </div>
+            </div>
+          </div>
+
+          <!-- Tasks 4 & 5 Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="bg-studio border ${saved.c4 ? 'border-emerald-400/50' : 'border-slateBorder'} rounded-2xl p-4 flex items-center gap-3 cursor-pointer active:scale-[0.99] transition">
+              <input type="checkbox" class="cinema-check" ${saved.c4 ? 'checked' : ''} onchange="toggleDayCheck(${d.dayNum}, 'c4', this.checked)" />
+              <div class="text-xs"><strong class="text-white block">4. Clean Fuel</strong><span class="text-slate-400">No junk/pizza + 3L water</span></div>
+            </label>
+            <label class="bg-studio border ${saved.c5 ? 'border-blue-400/50' : 'border-slateBorder'} rounded-2xl p-4 flex items-center gap-3 cursor-pointer active:scale-[0.99] transition">
+              <input type="checkbox" class="cinema-check" ${saved.c5 ? 'checked' : ''} onchange="toggleDayCheck(${d.dayNum}, 'c5', this.checked)" />
+              <div class="text-xs"><strong class="text-blue-300 block">5. JEE / Boards</strong><span class="text-slate-400">Core study protected</span></div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Inline Director's Diary -->
+        <div class="bg-studio border border-slateBorder rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-gold uppercase tracking-wider">📝 Director's Diary (Day ${d.dayNum})</label>
+            <span id="diary-save-status" class="text-[11px] text-emerald-400 font-semibold">Saved ✓</span>
+          </div>
+          <textarea
+            rows="2"
+            oninput="updateDayNote(${d.dayNum}, this.value, true)"
+            placeholder="Write 1 acting takeaway, scene breakdown, or mindset note..."
+            class="w-full bg-obsidian border border-slateBorder rounded-xl p-3 text-xs sm:text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-gold"
+          >${(saved.note || '').replace(/</g, '&lt;')}</textarea>
+        </div>
+      `;
+    }
+
+    function selectDay(num) {
+      selectedDayNum = Math.max(1, Math.min(106, num));
+      renderTodayView();
+    }
+    function changeSelectedDay(delta) { selectDay(selectedDayNum + delta); }
+    function jumpToRealToday() {
+      selectedDayNum = getRealTodayDayNum();
+      renderTodayView();
+      showToast(`Jumped to Day ${selectedDayNum}`);
+    }
+
+    // =========================================================================
+    // 5. TAB 2: 106 DAYS ROADMAP
+    // =========================================================================
+    function populateWeekDropdown() {
+      const sel = document.getElementById('week-select');
+      for (let w = 1; w <= 15; w++) {
+        const opt = document.createElement('option');
+        opt.value = w;
+        opt.textContent = `Week ${w} (Days ${(w - 1) * 7 + 1}–${w === 15 ? 106 : w * 7})`;
+        sel.appendChild(opt);
+      }
+    }
+
+    function renderAllDays() {
+      const container = document.getElementById('days-container');
+      const query = (document.getElementById('search-input').value || '').toLowerCase().trim();
+      const filtered = allDaysData.filter(d => {
+        if (currentPhaseFilter !== 'all' && d.phase !== Number(currentPhaseFilter)) return false;
+        if (currentWeekFilter !== 'all' && d.weekNum !== Number(currentWeekFilter)) return false;
+        if (query) {
+          const hay = `${d.dayNum} ${d.formattedDate} ${d.themeLabel} ${d.lunchVideo.title} ${d.lunchVideo.channel} ${d.nightDrill} ${d.fitVideo.title}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="col-span-full text-center py-10 bg-studio border border-slateBorder rounded-2xl text-slate-400 text-xs">No matching days found.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(d => {
+        const saved = state.days[d.dayNum] || {};
+        const count = ['c1', 'c2', 'c3', 'c4', 'c5'].filter(k => saved[k]).length;
+        return `
+          <article class="bg-studio border ${count === 5 ? 'border-gold/60' : 'border-slateBorder'} rounded-2xl p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-obsidian text-gold border border-gold/30">DAY ${d.dayNum}</span>
+                  <span class="text-[11px] text-slate-400">${d.formattedDate}</span>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${d.phaseColor}">${d.phaseName}</span>
+                </div>
+                <h3 class="font-bold text-white text-sm mt-1">${d.themeLabel}</h3>
+              </div>
+              <button onclick="focusDayFromList(${d.dayNum})" class="min-h-[36px] px-3 rounded-xl bg-gold/15 text-gold border border-gold/30 text-[11px] font-bold active:scale-95 cursor-pointer shrink-0">Focus ↗</button>
+            </div>
+            <div class="w-full bg-obsidian rounded-full h-1.5 overflow-hidden">
+              <div class="bg-gold h-full transition-all" style="width: ${(count / 5) * 100}%"></div>
+            </div>
+            <div class="flex items-center justify-between gap-2 text-xs bg-obsidian p-2.5 rounded-xl border border-slateBorder/80">
+              <label class="flex items-center gap-2 cursor-pointer min-w-0">
+                <input type="checkbox" class="cinema-check" ${saved.c1 ? 'checked' : ''} onchange="toggleDayCheck(${d.dayNum}, 'c1', this.checked)" />
+                <span class="truncate text-slate-200 font-medium">${d.lunchVideo.title}</span>
+              </label>
+              <a href="${d.lunchVideo.url}" target="_blank" rel="noopener noreferrer" class="text-gold font-bold shrink-0 px-2 py-1 rounded-lg bg-gold/10">▶ YT</a>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-400">
+              <span>Completed: <strong class="text-white">${count}/5</strong></span>
+              <a href="${d.fitVideo.url}" target="_blank" rel="noopener noreferrer" class="text-emerald-400 font-semibold">💪 ${d.fitVideo.type} ↗</a>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function focusDayFromList(num) {
+      selectedDayNum = num;
+      switchTab('today');
+      renderTodayView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setPhaseFilter(phase) {
+      currentPhaseFilter = phase;
+      document.querySelectorAll('.phase-btn').forEach(b => {
+        b.className = String(b.dataset.phase) === String(phase)
+          ? 'phase-btn whitespace-nowrap min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gold text-obsidian transition active:scale-95 cursor-pointer'
+          : 'phase-btn whitespace-nowrap min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-obsidian text-slate-300 border border-slateBorder transition active:scale-95 cursor-pointer';
+      });
+      renderAllDays();
+    }
+
+    function setWeekFilter(val) { currentWeekFilter = val; renderAllDays(); }
+
+    // =========================================================================
+    // 6. STATS, ACTOR RANK XP & CONFETTI
+    // =========================================================================
+    function updateDashboardStats() {
+      let daysCompleted = 0, totalChecks = 0, craftChecks = 0, currentStreak = 0, tempStreak = 0;
+      for (let i = 1; i <= 106; i++) {
+        const d = state.days[i] || {};
+        const count = ['c1', 'c2', 'c3', 'c4', 'c5'].filter(k => d[k]).length;
+        totalChecks += count;
+        craftChecks += ['c1', 'c2', 'c3'].filter(k => d[k]).length;
+        if (count >= 3) {
+          daysCompleted++;
+          tempStreak++;
+          if (tempStreak > currentStreak) currentStreak = tempStreak;
+        } else tempStreak = 0;
+      }
+
+      const xp = totalChecks * 20;
+      let rank = 'Extra';
+      if (xp >= 4500) rank = 'Cinema Auteur';
+      else if (xp >= 3000) rank = 'Method Master';
+      else if (xp >= 1800) rank = 'OTT Breakout';
+      else if (xp >= 900) rank = 'Indie Lead';
+      else if (xp >= 300) rank = 'Theater Student';
+
+      document.getElementById('rank-pill').textContent = `${rank} • ${xp} XP`;
+      document.getElementById('stat-streak').textContent = currentStreak;
+      const elDays = document.getElementById('stat-days');
+      const elHrs = document.getElementById('stat-hours');
+      if (elDays) elDays.textContent = daysCompleted;
+      if (elHrs) elHrs.textContent = (craftChecks * 0.3).toFixed(1);
+      document.getElementById('global-progress-bar').style.width = `${Math.round((daysCompleted / 106) * 100)}%`;
+    }
+
+    function toggleDayCheck(dayNum, field, val) {
+      if (!state.days[dayNum]) state.days[dayNum] = {};
+      const prevCount = ['c1', 'c2', 'c3', 'c4', 'c5'].filter(k => state.days[dayNum][k]).length;
+      state.days[dayNum][field] = val;
+      const newCount = ['c1', 'c2', 'c3', 'c4', 'c5'].filter(k => state.days[dayNum][k]).length;
+      saveState();
+      updateDashboardStats();
+      renderTodayView();
+      renderAllDays();
+      if (val && prevCount < 5 && newCount === 5) {
+        triggerConfetti();
+        showToast(`🎬 Day ${dayNum} Wrapped! 5/5 Complete!`);
+      }
+    }
+
+    function updateDayNote(dayNum, val, fromToday) {
+      if (!state.days[dayNum]) state.days[dayNum] = {};
+      state.days[dayNum].note = val;
+      saveState();
+      if (fromToday) {
+        const el = document.getElementById('diary-save-status');
+        if (el) { el.textContent = 'Saving...'; clearTimeout(window._saveT); window._saveT = setTimeout(() => el.textContent = 'Saved ✓', 400); }
+      }
+      renderDiaryVault();
+    }
+
+    function triggerConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#E5A93C', '#F3C972', '#E11D48', '#10B981', '#FFFFFF'];
+      const pieces = Array.from({ length: 70 }, () => ({
+        x: canvas.width / 2, y: canvas.height * 0.35,
+        vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.8) * 14,
+        size: Math.random() * 6 + 4, color: colors[Math.floor(Math.random() * colors.length)], life: 70
+      }));
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        pieces.forEach(p => {
+          if (p.life > 0) {
+            alive = true; p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.life--;
+            ctx.fillStyle = p.color; ctx.globalAlpha = p.life / 70;
+            ctx.fillRect(p.x, p.y, p.size, p.size * 0.6);
+          }
+        });
+        if (alive) requestAnimationFrame(frame);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      frame();
+    }
+
+    // =========================================================================
+    // 7. TAB 3: STUDIO (IMPROV, BREATHING, TIMERS, PSYCHOLOGY, DIARY VAULT)
+    // =========================================================================
+    let improvSec = 60, improvInterval = null, fillerCount = 0;
+    function spinImprovPrompt() {
+      document.getElementById('improv-object').textContent = IMPROV_OBJECTS[Math.floor(Math.random() * IMPROV_OBJECTS.length)];
+      document.getElementById('improv-twist').textContent = IMPROV_TWISTS[Math.floor(Math.random() * IMPROV_TWISTS.length)];
+      resetImprovTimer();
+      resetFillerCount();
+    }
+    function toggleImprovTimer() {
+      const btn = document.getElementById('improv-start-btn');
+      if (improvInterval) {
+        clearInterval(improvInterval); improvInterval = null; btn.textContent = '▶ Resume';
+      } else {
+        if (improvSec <= 0) improvSec = 60;
+        btn.textContent = '⏸ Pause';
+        improvInterval = setInterval(() => {
+          improvSec--;
+          updateImprovUI();
+          if (improvSec <= 0) {
+            clearInterval(improvInterval); improvInterval = null; btn.textContent = '▶ Start 60s';
+            playChime(); showToast('🎬 60s Improv Complete!');
+          }
+        }, 1000);
+      }
+    }
+    function resetImprovTimer() {
+      clearInterval(improvInterval); improvInterval = null; improvSec = 60;
+      document.getElementById('improv-start-btn').textContent = '▶ Start 60s';
+      updateImprovUI();
+    }
+    function updateImprovUI() {
+      document.getElementById('improv-timer-display').textContent = `00:${String(improvSec).padStart(2, '0')}`;
+      document.getElementById('improv-timer-bar').style.width = `${(improvSec / 60) * 100}%`;
+    }
+    function addFillerCount() { fillerCount++; document.getElementById('filler-count').textContent = fillerCount; }
+    function resetFillerCount() { fillerCount = 0; document.getElementById('filler-count').textContent = '0'; }
+
+    // Box Breathing Visualizer
+    let breathActive = false, breathTimer = null, breathPhase = 0, breathSec = 4, breathCycles = 0;
+    const BREATH_PHASES = [
+      { label: 'Inhale', scale: 'scale(1.45)', shadow: '0 0 45px rgba(229,169,60,0.45)' },
+      { label: 'Hold', scale: 'scale(1.45)', shadow: '0 0 45px rgba(16,185,129,0.4)' },
+      { label: 'Exhale', scale: 'scale(0.85)', shadow: '0 0 20px rgba(229,169,60,0.15)' },
+      { label: 'Hold', scale: 'scale(0.85)', shadow: '0 0 20px rgba(148,163,184,0.15)' }
+    ];
+    function toggleBreathing() {
+      const btn = document.getElementById('breath-toggle-btn');
+      const orb = document.getElementById('breath-orb');
+      if (breathActive) {
+        breathActive = false; clearInterval(breathTimer);
+        btn.textContent = '▶ Start Breathing';
+        document.getElementById('breath-cue').textContent = 'Ready';
+        document.getElementById('breath-sec').textContent = '4s';
+        orb.style.transform = 'scale(1)';
+      } else {
+        breathActive = true; breathPhase = 0; breathSec = 4;
+        btn.textContent = '⏹ Stop Breathing';
+        applyBreathPhase();
+        breathTimer = setInterval(() => {
+          breathSec--;
+          if (breathSec <= 0) {
+            breathPhase = (breathPhase + 1) % 4;
+            if (breathPhase === 0) { breathCycles++; document.getElementById('breath-cycles').textContent = breathCycles; }
+            breathSec = 4;
+            applyBreathPhase();
+          }
+          document.getElementById('breath-sec').textContent = `${breathSec}s`;
+        }, 1000);
+      }
+    }
+    function applyBreathPhase() {
+      const p = BREATH_PHASES[breathPhase];
+      const orb = document.getElementById('breath-orb');
+      document.getElementById('breath-cue').textContent = p.label;
+      document.getElementById('breath-sec').textContent = `${breathSec}s`;
+      orb.style.transform = p.scale;
+      orb.style.boxShadow = p.shadow;
+    }
+
+    // Craft Timers + Web Audio Chime
+    let craftTotal = 900, craftLeft = 900, craftInterval = null;
+    function setCraftPreset(sec, label) {
+      clearInterval(craftInterval); craftInterval = null;
+      craftTotal = sec; craftLeft = sec;
+      document.getElementById('craft-timer-label').textContent = label;
+      document.getElementById('craft-start-btn').textContent = '▶ Start';
+      updateCraftTimerUI();
+    }
+    function launchQuickTimer(sec, label) {
+      switchTab('studio');
+      switchSubTab('studio', 'breath');
+      setCraftPreset(sec, label);
+      toggleCraftTimer();
+    }
+    function toggleCraftTimer() {
+      const btn = document.getElementById('craft-start-btn');
+      if (craftInterval) { clearInterval(craftInterval); craftInterval = null; btn.textContent = '▶ Resume'; }
+      else {
+        if (craftLeft <= 0) craftLeft = craftTotal;
+        btn.textContent = '⏸ Pause';
+        craftInterval = setInterval(() => {
+          craftLeft--; updateCraftTimerUI();
+          if (craftLeft <= 0) {
+            clearInterval(craftInterval); craftInterval = null; btn.textContent = '▶ Start';
+            playChime(); showToast('⏰ Craft Timer Complete!');
+          }
+        }, 1000);
+      }
+    }
+    function resetCraftTimer() { clearInterval(craftInterval); craftInterval = null; craftLeft = craftTotal; document.getElementById('craft-start-btn').textContent = '▶ Start'; updateCraftTimerUI(); }
+    function updateCraftTimerUI() {
+      const m = Math.floor(craftLeft / 60), s = craftLeft % 60;
+      document.getElementById('craft-timer-display').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.setValueAtTime(528, ctx.currentTime);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 1.2);
+      } catch (e) {}
+    }
+
+    function renderSocialChallenges() {
+      const wrap = document.getElementById('social-challenges-list');
+      let done = 0;
+      wrap.innerHTML = SOCIAL_CHALLENGES.map((txt, idx) => {
+        const checked = !!state.social[idx];
+        if (checked) done++;
+        return `
+          <label class="flex items-start gap-3 p-3.5 rounded-xl bg-obsidian border ${checked ? 'border-gold/50' : 'border-slateBorder'} cursor-pointer">
+            <input type="checkbox" class="cinema-check mt-0.5" ${checked ? 'checked' : ''} onchange="state.social[${idx}]=this.checked;saveState();renderSocialChallenges();" />
+            <span class="text-xs ${checked ? 'text-slate-500 line-through' : 'text-slate-200'}">${txt}</span>
+          </label>
+        `;
+      }).join('');
+      document.getElementById('social-progress-badge').textContent = `${done} / ${SOCIAL_CHALLENGES.length}`;
+      document.getElementById('social-progress-bar').style.width = `${(done / SOCIAL_CHALLENGES.length) * 100}%`;
+    }
+
+    function renderDiaryVault() {
+      const q = (document.getElementById('diary-search')?.value || '').toLowerCase().trim();
+      const entries = allDaysData.filter(d => {
+        const note = (state.days[d.dayNum]?.note || '').trim();
+        return note && (!q || note.toLowerCase().includes(q) || `day ${d.dayNum}`.includes(q));
+      });
+      const wrap = document.getElementById('diary-vault-list');
+      if (!entries.length) {
+        wrap.innerHTML = `<div class="text-center py-8 text-xs text-slate-400 bg-obsidian rounded-xl border border-slateBorder">No Director's Diary notes yet. Write a note on Today's Call Sheet!</div>`;
+        return;
+      }
+      wrap.innerHTML = entries.map(d => `
+        <div class="p-3.5 rounded-xl bg-obsidian border border-slateBorder space-y-1">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-bold text-gold">DAY ${d.dayNum} • ${d.formattedDate}</span>
+            <button onclick="focusDayFromList(${d.dayNum})" class="text-slate-400 hover:text-white cursor-pointer">Edit ↗</button>
+          </div>
+          <p class="text-xs text-slate-200 leading-relaxed">${(state.days[d.dayNum].note || '').replace(/</g, '&lt;')}</p>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 8. TAB 4: BODY, PUSH-UP COUNTER & LIVE 24-HR SCHEDULE
+    // =========================================================================
+    let currentPushupSet = 0;
+    function renderWaterTracker() {
+      document.getElementById('water-count-label').textContent = `${(state.water * 0.5).toFixed(1)} / 3.0 L`;
+      document.getElementById('water-glasses').innerHTML = Array.from({ length: 6 }, (_, i) => {
+        const filled = i < state.water;
+        return `<button onclick="state.water=state.water===${i+1}?${i}:${i+1};saveState();renderWaterTracker();" class="min-h-[48px] rounded-xl border text-xs font-bold flex flex-col items-center justify-center active:scale-95 cursor-pointer ${filled ? 'bg-sky-500/25 border-sky-400 text-sky-300' : 'bg-obsidian border-slateBorder text-slate-500'}"><span>💧</span><span class="text-[10px]">${(i+1)*0.5}L</span></button>`;
+      }).join('');
+    }
+    function resetWater() { state.water = 0; saveState(); renderWaterTracker(); }
+    function renderCleanStreak() { document.getElementById('clean-streak-badge').textContent = `${state.cleanStreak} Days Clean`; }
+    function incrementCleanStreak() { state.cleanStreak++; saveState(); renderCleanStreak(); showToast('🥗 Clean Fuel Day Logged!'); }
+    function resetCleanStreak() { state.cleanStreak = 0; saveState(); renderCleanStreak(); }
+
+    function tapPushup() { currentPushupSet++; document.getElementById('pushup-current-set').textContent = currentPushupSet; }
+    function finishPushupSet() {
+      if (currentPushupSet <= 0) return showToast('Tap the pad to count reps first!');
+      state.pushupsToday = (state.pushupsToday || 0) + currentPushupSet;
+      state.pushupSets = (state.pushupSets || 0) + 1;
+      currentPushupSet = 0;
+      saveState(); renderPushups(); showToast('💪 Push-up set logged!');
+    }
+    function resetPushupToday() { currentPushupSet = 0; state.pushupsToday = 0; state.pushupSets = 0; saveState(); renderPushups(); }
+    function renderPushups() {
+      document.getElementById('pushup-current-set').textContent = currentPushupSet;
+      document.getElementById('pushup-today-total').textContent = state.pushupsToday || 0;
+      document.getElementById('pushup-sets-total').textContent = state.pushupSets || 0;
+    }
+
+    function updateLiveSchedule() {
+      const now = new Date();
+      let mins = now.getHours() * 60 + now.getMinutes();
+      const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const adjustedMins = mins < 390 ? mins + 1440 : mins; // handle 00:00–06:29 sleep block
+
+      let activeIdx = 8;
+      SCHEDULE_BLOCKS.forEach((b, idx) => {
+        if (adjustedMins >= b.start && adjustedMins < b.end) activeIdx = idx;
+      });
+      const active = SCHEDULE_BLOCKS[activeIdx];
+      const rem = active.end - adjustedMins;
+
+      document.getElementById('live-now-time').textContent = timeStr;
+      document.getElementById('live-now-title').textContent = active.title;
+      document.getElementById('live-now-rem').textContent = rem >= 60 ? `${Math.floor(rem / 60)}h ${rem % 60}m left` : `${rem}m left`;
+
+      document.getElementById('live-schedule-list').innerHTML = SCHEDULE_BLOCKS.map((b, idx) => {
+        const isLive = idx === activeIdx;
+        return `
+          <div class="p-3.5 rounded-xl bg-obsidian border ${isLive ? 'border-emerald-400 ring-1 ring-emerald-400/40' : b.color.split(' ')[0]} flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex items-start gap-3">
+              <span class="font-mono text-xs font-bold ${isLive ? 'text-emerald-400' : b.color.split(' ')[1]} shrink-0">${b.time}</span>
+              <div>
+                <div class="text-xs sm:text-sm font-bold text-white flex items-center gap-2 flex-wrap">
+                  ${b.title}
+                  ${isLive ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 animate-pulse">LIVE NOW</span>' : ''}
+                </div>
+                <p class="text-[11px] text-slate-400 mt-0.5">${b.desc}</p>
+              </div>
+            </div>
+            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-studio text-slate-300 self-start sm:self-center">${b.tag}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 9. TAB 5: AUDITION (TELEPROMPTER + CAMERA + CHECKLIST)
+    // =========================================================================
+    let teleInterval = null, teleFontSize = 16, cameraStream = null;
+
+    function selectMonologue(key) {
+      currentMonoKey = key;
+      ['room402', 'ekchance', 'custom'].forEach(k => {
+        const b = document.getElementById(`mono-btn-${k}`);
+        b.className = k === key
+          ? 'min-h-[38px] px-3 rounded-xl bg-gold text-obsidian font-bold text-xs cursor-pointer'
+          : 'min-h-[38px] px-3 rounded-xl bg-obsidian border border-slateBorder text-slate-300 font-semibold text-xs cursor-pointer';
+      });
+      const customEl = document.getElementById('custom-script-input');
+      const notesEl = document.getElementById('mono-notes');
+      const box = document.getElementById('teleprompter-box');
+      if (key === 'custom') {
+        customEl.classList.remove('hidden');
+        customEl.value = state.customScript || '';
+        notesEl.innerHTML = `<p class="text-slate-300"><strong class="text-gold">Custom Script:</strong> Paste any audition dialogue above and hit Auto-Scroll.</p>`;
+        box.textContent = state.customScript || 'Paste your custom script above to load it into the teleprompter...';
+      } else {
+        customEl.classList.add('hidden');
+        const m = MONOLOGUES[key];
+        notesEl.innerHTML = `<p><span class="text-gold font-bold">Moment Before:</span> ${m.moment}</p><p><span class="text-gold font-bold">Action Verb:</span> ${m.verb}</p><p class="text-slate-400 pt-1">${m.tip}</p>`;
+        box.innerText = m.text;
+      }
+      box.scrollTop = 0;
+    }
+    function updateCustomScript(val) {
+      state.customScript = val; saveState();
+      if (currentMonoKey === 'custom') document.getElementById('teleprompter-box').innerText = val || 'Paste your custom script above...';
+    }
+    function toggleTeleprompter() {
+      const btn = document.getElementById('tele-play-btn');
+      const box = document.getElementById('teleprompter-box');
+      if (teleInterval) {
+        clearInterval(teleInterval); teleInterval = null; btn.textContent = '▶ Auto-Scroll';
+      } else {
+        btn.textContent = '⏸ Pause';
+        teleInterval = setInterval(() => {
+          const speed = Number(document.getElementById('tele-speed').value);
+          box.scrollTop += speed * 0.6;
+          if (box.scrollTop + box.clientHeight >= box.scrollHeight - 2) {
+            clearInterval(teleInterval); teleInterval = null; btn.textContent = '▶ Auto-Scroll';
+          }
+        }, 40);
+      }
+    }
+    function changeTeleSize(delta) {
+      teleFontSize = Math.max(12, Math.min(30, teleFontSize + delta));
+      document.getElementById('teleprompter-box').style.fontSize = `${teleFontSize}px`;
+    }
+
+    async function toggleCamera() {
+      const wrap = document.getElementById('camera-wrapper');
+      const btn = document.getElementById('camera-toggle-btn');
+      const err = document.getElementById('camera-error-msg');
+      err.classList.add('hidden');
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+        wrap.classList.add('hidden');
+        btn.textContent = 'Open Camera Guide';
+        return;
+      }
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('Camera API not available in this browser/preview.');
+        cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+        document.getElementById('camera-video').srcObject = cameraStream;
+        wrap.classList.remove('hidden');
+        btn.textContent = '⏹ Stop Camera';
+      } catch (e) {
+        err.textContent = 'Camera preview unavailable here (allow camera permission or open in Chrome/Safari on your phone).';
+        err.classList.remove('hidden');
+      }
+    }
+
+    function renderAuditionChecklist() {
+      const wrap = document.getElementById('audition-checklist');
+      let done = 0;
+      wrap.innerHTML = AUDITION_STEPS.map((txt, idx) => {
+        const checked = !!state.audition[idx];
+        if (checked) done++;
+        return `
+          <label class="flex items-start gap-3 p-3.5 rounded-xl bg-obsidian border ${checked ? 'border-emerald-500/50' : 'border-slateBorder'} cursor-pointer">
+            <input type="checkbox" class="cinema-check mt-0.5" ${checked ? 'checked' : ''} onchange="state.audition[${idx}]=this.checked;saveState();renderAuditionChecklist();" />
+            <span class="text-xs ${checked ? 'text-emerald-300' : 'text-slate-200'}">${txt}</span>
+          </label>
+        `;
+      }).join('');
+      document.getElementById('audition-progress-badge').textContent = `${done} / ${AUDITION_STEPS.length}`;
+      document.getElementById('audition-progress-bar').style.width = `${(done / AUDITION_STEPS.length) * 100}%`;
+    }
+
+    // =========================================================================
+    // 10. NAVIGATION, EXAM MODE & BACKUP MODALS
+    // =========================================================================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(`tab-${tabId}`).classList.add('active');
+
+      document.querySelectorAll('.desk-tab-btn').forEach(b => {
+        b.className = b.dataset.tab === tabId
+          ? 'desk-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition-all active:scale-95 cursor-pointer bg-gold text-obsidian shadow-md shadow-gold/20'
+          : 'desk-tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all active:scale-95 cursor-pointer bg-studio text-slate-300 hover:bg-studioLight border border-slateBorder';
+      });
+      document.querySelectorAll('.mob-tab-btn').forEach(b => {
+        b.className = b.dataset.tab === tabId
+          ? 'mob-tab-btn flex flex-col items-center justify-center min-h-[48px] rounded-xl text-gold transition active:scale-95 cursor-pointer'
+          : 'mob-tab-btn flex flex-col items-center justify-center min-h-[48px] rounded-xl text-slate-400 transition active:scale-95 cursor-pointer';
+      });
+      if (tabId === 'studio') renderDiaryVault();
+    }
+
+    function switchSubTab(group, subId) {
+      document.querySelectorAll(`.${group}-sub-panel`).forEach(p => p.classList.remove('active'));
+      document.getElementById(`${group}-sub-${subId}`).classList.add('active');
+      document.querySelectorAll(`.${group}-sub-btn`).forEach(b => {
+        b.className = b.dataset.sub === subId
+          ? `${group}-sub-btn whitespace-nowrap min-h-[40px] px-4 rounded-xl text-xs font-bold bg-gold text-obsidian transition active:scale-95 cursor-pointer`
+          : `${group}-sub-btn whitespace-nowrap min-h-[40px] px-4 rounded-xl text-xs font-semibold bg-studio text-slate-300 border border-slateBorder transition active:scale-95 cursor-pointer`;
+      });
+    }
+
+    function toggleExamMode() {
+      state.examMode = !state.examMode;
+      saveState(); applyExamModeUI(); renderTodayView(); renderAllDays();
+      showToast(state.examMode ? '⚡ Exam / Light Mode ON' : '🎬 Full Craft Mode ON');
+    }
+
+    function applyExamModeUI() {
+      const btn = document.getElementById('exam-mode-btn');
+      const dot = document.getElementById('exam-mode-dot');
+      const lbl = document.getElementById('exam-mode-label');
+      const banner = document.getElementById('exam-mode-banner');
+      if (state.examMode) {
+        btn.className = 'min-h-[38px] flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border text-[11px] sm:text-xs font-bold transition-all active:scale-95 cursor-pointer bg-crimson/20 border-crimson text-rose-200';
+        dot.className = 'w-2 h-2 rounded-full bg-crimson animate-pulse';
+        lbl.textContent = 'Exam Mode: ON';
+        banner.classList.remove('hidden');
+      } else {
+        btn.className = 'min-h-[38px] flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border text-[11px] sm:text-xs font-semibold transition-all active:scale-95 cursor-pointer bg-studio border-slateBorder text-slate-300';
+        dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+        lbl.textContent = 'Exam Mode: OFF';
+        banner.classList.add('hidden');
+      }
+    }
+
+    function openSettingsModal() { resetArmed = false; document.getElementById('reset-confirm-btn').textContent = '🗑️ Reset All Data'; document.getElementById('settings-modal').classList.remove('hidden'); }
+    function closeSettingsModal() { document.getElementById('settings-modal').classList.add('hidden'); }
+    function openPizzaModal() { document.getElementById('pizza-modal').classList.remove('hidden'); }
+    function closePizzaModal() { document.getElementById('pizza-modal').classList.add('hidden'); }
+    function checkPizzaDone() {}
+
+    function exportProgress() {
+      const a = document.createElement('a');
+      a.href = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(state, null, 2));
+      a.download = 'project_cinema_backup.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      showToast('💾 Backup JSON downloaded!');
+    }
+
+    function applyImportedJSON(text) {
+      try {
+        const parsed = JSON.parse(text);
+        if (typeof parsed !== 'object' || !parsed) throw new Error();
+        state = { ...state, ...parsed };
+        saveState();
+        initAllViews();
+        closeSettingsModal();
+        showToast('✅ Progress restored successfully!');
+      } catch (e) { showToast('❌ Invalid JSON backup file.'); }
+    }
+    function importProgressFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => applyImportedJSON(ev.target.result);
+      reader.readAsText(file);
+    }
+    function importProgressPaste() {
+      const val = document.getElementById('import-json-paste').value.trim();
+      if (!val) return showToast('Paste JSON text first.');
+      applyImportedJSON(val);
+    }
+    function confirmResetStep() {
+      const btn = document.getElementById('reset-confirm-btn');
+      if (!resetArmed) {
+        resetArmed = true; btn.textContent = 'Tap Again to Confirm'; return;
+      }
+      localStorage.removeItem(STORAGE_KEY);
+      state = { examMode: false, days: {}, water: 0, cleanStreak: 0, social: {}, audition: {}, pushupsToday: 0, pushupSets: 0, customScript: "" };
+      currentPushupSet = 0;
+      closeSettingsModal();
+      initAllViews();
+      showToast('Fresh start — Action! 🎬');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function initAllViews() {
+      applyExamModeUI();
+      updateDashboardStats();
+      renderTodayView();
+      renderAllDays();
+      renderWaterTracker();
+      renderCleanStreak();
+      renderPushups();
+      renderSocialChallenges();
+      renderAuditionChecklist();
+      renderDiaryVault();
+      selectMonologue(currentMonoKey);
+      updateLiveSchedule();
+    }
+
+    // =========================================================================
+    // 11. BOOTSTRAP
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      allDaysData = generate106Days();
+      selectedDayNum = getRealTodayDayNum();
+      populateWeekDropdown();
+      initAllViews();
+      setInterval(updateLiveSchedule, 60000);
+    });
+  </script>
+</body>
+</html>
